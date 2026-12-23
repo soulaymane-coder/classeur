@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Classeur virtuel</title>
+<meta name="description" content="Un classeur virtuel avec intercalaires par matière, fiches et pages texte et photos.">
+<meta name="theme-color" content="#1f3a5f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="data:image/png;base64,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">
+<link rel="apple-touch-icon" sizes="180x180" href="data:image/png;base64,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">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Classeur virtuel">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Classeur virtuel">
+<meta property="og:description" content="Un classeur virtuel avec intercalaires par matière, fiches et pages texte et photos.">
+<meta property="og:url" content="https://soulaymane-coder.github.io/classeur/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Classeur virtuel">
+<meta name="twitter:description" content="Un classeur virtuel avec intercalaires par matière, fiches et pages texte et photos.">
+<style>
+:root{
+  --ink:#1c2733; --muted:#66727f; --bg:#f4efe6; --card:#fffdf8; --line:#e3dccb;
+  --navy:#1f3a5f; --navy2:#2b4f7e; --radius:16px; --shadow:0 2px 10px rgba(31,58,95,.10);
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  background:var(--bg); color:var(--ink); min-height:100vh}
+button{font:inherit; cursor:pointer; border:none; background:none; color:inherit}
+input,textarea,select{font:inherit; color:inherit}
+#app{max-width:760px; margin:0 auto; padding:0 14px calc(28px + env(safe-area-inset-bottom))}
+header.top{position:sticky; top:0; z-index:30; margin:0 -14px;
+  padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+  background:linear-gradient(180deg,var(--navy),var(--navy2)); color:#fff;
+  box-shadow:0 2px 12px rgba(31,58,95,.25)}
+.top-row{display:flex; align-items:center; gap:10px}
+.top h1{font-size:21px; margin:0; flex:1; letter-spacing:.2px}
+.top .counts{font-size:12.5px; opacity:.85; margin-top:2px}
+.icon-btn{width:40px;height:40px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.14); color:#fff; font-size:19px; flex:none}
+.icon-btn:active{background:rgba(255,255,255,.28)}
+.save-dot{font-size:12px; opacity:.9; white-space:nowrap}
+.tabs{display:flex; gap:8px; overflow-x:auto; padding:14px 2px 6px; scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none; display:inline-flex; align-items:center; gap:7px; padding:9px 14px;
+  border-radius:12px; background:#fff; color:var(--ink);
+  border:2px solid transparent; font-weight:600; font-size:14.5px; box-shadow:var(--shadow)}
+.tab .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.tab.active{border-color:var(--ink)}
+.tab.add{border:2px dashed #b9b09a; box-shadow:none; color:var(--muted); background:transparent}
+.subject-head{display:flex;align-items:center;gap:10px;margin:12px 2px 4px}
+.subject-head .bar{width:10px;height:34px;border-radius:5px;flex:none}
+.subject-head h2{margin:0;font-size:20px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.small-btn{padding:8px 12px;border-radius:10px;background:#fff;border:1px solid var(--line);
+  font-size:13.5px;font-weight:600;box-shadow:var(--shadow);flex:none}
+.small-btn:active{transform:scale(.97)}
+.insert-row{display:flex;gap:8px;align-items:center;margin:8px 0}
+.insert-row::before,.insert-row::after{content:"";flex:1;border-top:2px dashed #cfc6ad}
+.insert-btn{padding:7px 14px;border-radius:999px;background:#fff;border:1.5px dashed #a99e80;
+  font-size:13.5px;font-weight:700;color:var(--navy);flex:none}
+.insert-btn:active{background:#f0e9d8}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:14px 14px 12px 20px;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;left:7px;top:0;bottom:0;width:6px;
+  background:radial-gradient(circle at 3px 18px,#d8d0ba 2.6px,transparent 3px) repeat-y;
+  background-size:6px 34px;opacity:.9}
+.card .stripe{position:absolute;left:0;top:0;bottom:0;width:4px}
+.card h3{margin:0 0 4px;font-size:16.5px;line-height:1.3;word-break:break-word}
+.card .excerpt{color:var(--muted);font-size:14px;line-height:1.45;margin:0;white-space:pre-wrap;word-break:break-word;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.card .thumb{width:100%;max-height:190px;object-fit:cover;border-radius:10px;margin-top:10px;display:block}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;
+  background:#eef2f8;color:var(--navy);margin-bottom:7px}
+.badge.fiche{background:#fdf0e4;color:#9a5b13}
+.card-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+.chip{padding:6px 11px;border-radius:999px;background:#f1ecdd;font-size:13px;font-weight:600;color:var(--ink)}
+.chip:active{background:#e6dec8}
+.chip.danger{color:#b3261e;background:#fdecea}
+.chip.open{background:var(--navy);color:#fff}
+.empty{text-align:center;color:var(--muted);padding:34px 18px;background:rgba(255,255,255,.55);
+  border:1.5px dashed #cfc6ad;border-radius:var(--radius);font-size:15px;line-height:1.5}
+.back-btn{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--navy);padding:12px 2px 4px;font-size:15px}
+.view-title{font-size:20px;margin:4px 2px 2px}
+.view-sub{color:var(--muted);font-size:13.5px;margin:0 2px 8px}
+.editor{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);padding:16px 16px 16px 24px;position:relative;overflow:hidden}
+.editor::before{content:"";position:absolute;left:8px;top:0;bottom:0;width:6px;
+  background:radial-gradient(circle at 3px 18px,#d8d0ba 2.6px,transparent 3px) repeat-y;background-size:6px 34px}
+.title-input{width:100%;border:none;background:transparent;font-size:21px;font-weight:700;
+  padding:2px 0 8px;outline:none;border-bottom:2px solid var(--line)}
+.title-input::placeholder{color:#b3ab97}
+.text-input{width:100%;border:none;background:transparent;outline:none;resize:vertical;
+  font-size:16.5px;line-height:30px;min-height:300px;padding:6px 0;
+  background-image:repeating-linear-gradient(transparent,transparent 29px,#e8e1cf 29px,#e8e1cf 30px);
+  background-attachment:local}
+.text-input::placeholder{color:#b3ab97}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:12px}
+.photo{position:relative;border-radius:12px;overflow:hidden;background:#eee}
+.photo img{width:100%;height:130px;object-fit:cover;display:block}
+.photo .p-actions{position:absolute;left:0;right:0;bottom:0;display:flex;gap:4px;padding:5px;
+  background:linear-gradient(transparent,rgba(0,0,0,.55))}
+.photo .p-actions button{flex:1;background:rgba(255,255,255,.92);border-radius:8px;padding:5px 0;font-size:13px;font-weight:700}
+.photo .p-actions button.del{color:#b3261e}
+.add-photo{display:flex;align-items:center;justify-content:center;min-height:130px;border-radius:12px;
+  border:2px dashed #b9b09a;color:var(--navy);font-weight:700;font-size:15px;background:rgba(255,255,255,.6);
+  text-align:center;padding:10px;cursor:pointer}
+.page-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:14px}
+.search-box{display:flex;gap:8px;margin:14px 0 6px}
+.search-box input{flex:1;padding:13px 15px;border-radius:14px;border:1.5px solid var(--line);
+  background:#fff;font-size:16px;outline:none;min-width:0}
+.search-box input:focus{border-color:var(--navy2)}
+.result-meta{font-size:12.5px;color:var(--muted);margin-bottom:5px;font-weight:600}
+.modal-back{position:fixed;inset:0;background:rgba(20,30,45,.55);z-index:60;
+  display:flex;align-items:flex-end;justify-content:center}
+@media(min-width:640px){.modal-back{align-items:center}}
+.modal{background:#fffdf8;width:100%;max-width:520px;max-height:88vh;overflow:auto;
+  border-radius:20px 20px 0 0;padding:20px 18px calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:640px){.modal{border-radius:20px}}
+.modal h3{margin:0 0 12px;font-size:18px}
+.modal p{line-height:1.55;font-size:15px}
+.modal .field{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;
+  font-size:16px;background:#fff;outline:none;margin-bottom:12px}
+.modal .field:focus{border-color:var(--navy2)}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;margin:4px 0 14px;align-items:center}
+.swatch{width:40px;height:40px;border-radius:50%;border:3px solid transparent;padding:0}
+.swatch.sel{border-color:var(--ink);transform:scale(1.08)}
+.modal-actions{display:flex;gap:9px;margin-top:8px}
+.btn{flex:1;padding:13px;border-radius:13px;font-weight:700;font-size:15px;background:#f1ecdd}
+.btn.primary{background:var(--navy);color:#fff}
+.btn.danger{background:#b3261e;color:#fff}
+.option-list{display:flex;flex-direction:column;gap:8px;margin-bottom:8px}
+.option-item{display:flex;align-items:center;gap:10px;text-align:left;padding:13px 14px;border-radius:13px;
+  background:#fff;border:1.5px solid var(--line);font-size:15px;font-weight:600;width:100%}
+.option-item .dot{width:14px;height:14px;border-radius:50%;flex:none}
+.option-item small{color:var(--muted);font-weight:500}
+.divider-row{display:flex;align-items:center;gap:9px;padding:10px 4px;border-bottom:1px solid var(--line)}
+.divider-row .dot{width:16px;height:16px;border-radius:50%;flex:none}
+.divider-row .name{flex:1;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mini{width:36px;height:36px;border-radius:10px;background:#f1ecdd;font-size:15px;flex:none;
+  display:inline-flex;align-items:center;justify-content:center}
+.mini.danger{color:#b3261e;background:#fdecea}
+.mini:disabled{opacity:.35}
+.lightbox{position:fixed;inset:0;background:rgba(10,14,20,.96);z-index:80;display:flex;flex-direction:column}
+.lightbox img{flex:1;min-height:0;width:100%;object-fit:contain}
+.lightbox .lb-bar{display:flex;gap:9px;padding:12px 14px calc(12px + env(safe-area-inset-bottom))}
+.lightbox .lb-bar button{flex:1;padding:12px;border-radius:12px;background:rgba(255,255,255,.14);
+  color:#fff;font-weight:700;font-size:15px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(22px + env(safe-area-inset-bottom));
+  background:var(--ink);color:#fff;padding:11px 18px;border-radius:999px;font-size:14px;font-weight:600;
+  z-index:90;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:92vw;text-align:center}
+.install-steps{text-align:left;line-height:1.65;font-size:15px;padding-left:22px;margin:8px 0}
+.footer-note{color:var(--muted);font-size:12.5px;text-align:center;margin-top:26px;line-height:1.5}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="overlay"></div>
+<script>
+"use strict";
+/* Classeur virtuel — application installable, données locales au téléphone. */
+var STORAGE_KEY = "classeur-virtuel-state-v1";
+var DB_NAME = "classeur-virtuel-db";
+var PALETTE = ["#e5484d","#f76b15","#ffb224","#30a46c","#0090ff","#8e4ec6","#e93d82","#12a594","#6e56cf","#ad5700"];
+
+function uid(prefix){
+  return prefix + "-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,9);
+}
+function seedState(){
+  var pageInFiche = {id:"page-seed-fiche", title:"", text:"", photos:[]};
+  var freePage = {id:"page-seed-libre", title:"", text:"", photos:[]};
+  var fiche = {id:"fiche-seed-1", pageIds:[pageInFiche.id]};
+  return {
+    version:1,
+    dividers:[
+      {id:"div-cprp", name:"CPRP", color:"#e5484d", elements:[{type:"fiche", id:fiche.id}]},
+      {id:"div-maths", name:"Mathématiques", color:"#f76b15", elements:[]},
+      {id:"div-physique-chimie", name:"Physique chimie", color:"#ffb224", elements:[]},
+      {id:"div-anglais", name:"Anglais", color:"#30a46c", elements:[]},
+      {id:"div-conception", name:"Conception préliminaire", color:"#8e4ec6", elements:[{type:"page", id:freePage.id}]},
+      {id:"div-culture", name:"Culture générale", color:"#0090ff", elements:[]}
+    ],
+    fiches:{ "fiche-seed-1": fiche },
+    pages:{ "page-seed-fiche": pageInFiche, "page-seed-libre": freePage }
+  };
+}
+
+/* ---------- Stockage local (IndexedDB, repli localStorage) ---------- */
+var idb = null;
+function openDb(){
+  return new Promise(function(resolve){
+    if(!window.indexedDB){ resolve(null); return; }
+    var req;
+    try{ req = indexedDB.open(DB_NAME, 1); }catch(e){ resolve(null); return; }
+    req.onupgradeneeded = function(){ req.result.createObjectStore("kv"); };
+    req.onsuccess = function(){ resolve(req.result); };
+    req.onerror = function(){ resolve(null); };
+  });
+}
+function idbGet(db, key){
+  return new Promise(function(resolve){
+    try{
+      var tx = db.transaction("kv","readonly");
+      var req = tx.objectStore("kv").get(key);
+      req.onsuccess = function(){ resolve(req.result || null); };
+      req.onerror = function(){ resolve(null); };
+    }catch(e){ resolve(null); }
+  });
+}
+function idbSet(db, key, value){
+  return new Promise(function(resolve, reject){
+    try{
+      var tx = db.transaction("kv","readwrite");
+      tx.objectStore("kv").put(value, key);
+      tx.oncomplete = function(){ resolve(true); };
+      tx.onerror = function(){ reject(tx.error); };
+    }catch(e){ reject(e); }
+  });
+}
+function loadState(){
+  return openDb().then(function(db){
+    idb = db;
+    if(db){
+      return idbGet(db, STORAGE_KEY).then(function(v){
+        if(v && v.dividers) return v;
+        try{
+          var ls = localStorage.getItem(STORAGE_KEY);
+          if(ls) return JSON.parse(ls);
+        }catch(e){}
+        return seedState();
+      });
+    }
+    try{
+      var ls2 = localStorage.getItem(STORAGE_KEY);
+      if(ls2) return JSON.parse(ls2);
+    }catch(e){}
+    return seedState();
+  });
+}
+var saveTimer = null, saveStatus = "";
+function persist(){
+  saveStatus = "Enregistrement…"; paintSaveStatus();
+  var snapshot = JSON.stringify(state);
+  var done = function(){ saveStatus = "Enregistré ✓"; paintSaveStatus(); };
+  var fail = function(){ saveStatus = "⚠ Enregistrement impossible (stockage plein ?)"; paintSaveStatus(); };
+  if(idb){
+    idbSet(idb, STORAGE_KEY, JSON.parse(snapshot)).then(done).catch(function(){
+      try{ localStorage.setItem(STORAGE_KEY, snapshot); done(); }catch(e){ fail(); }
+    });
+  }else{
+    try{ localStorage.setItem(STORAGE_KEY, snapshot); done(); }catch(e){ fail(); }
+  }
+}
+function scheduleSave(){
+  saveStatus = "Modification…"; paintSaveStatus();
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(persist, 350);
+}
+function paintSaveStatus(){
+  var els = document.querySelectorAll("[data-save-status]");
+  for(var i=0;i<els.length;i++) els[i].textContent = saveStatus;
+}
+
+/* ---------- État et navigation ---------- */
+var state = null;
+var view = {name:"binder", dividerId:null, ficheId:null, pageId:null, backTo:null};
+var searchQuery = "";
+var deferredInstall = null;
+
+function esc(s){
+  return String(s == null ? "" : s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+    .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+}
+function dividerById(id){
+  for(var i=0;i<state.dividers.length;i++) if(state.dividers[i].id===id) return state.dividers[i];
+  return null;
+}
+function counts(){
+  return {
+    dividers: state.dividers.length,
+    fiches: Object.keys(state.fiches).length,
+    pages: Object.keys(state.pages).length
+  };
+}
+function pageLocation(pageId){
+  for(var d=0;d<state.dividers.length;d++){
+    var div = state.dividers[d];
+    for(var e=0;e<div.elements.length;e++){
+      var el = div.elements[e];
+      if(el.type==="page" && el.id===pageId)
+        return {divider:div, elementIndex:e, ficheId:null, ficheIndex:-1};
+      if(el.type==="fiche"){
+        var f = state.fiches[el.id];
+        if(f){
+          var idx = f.pageIds.indexOf(pageId);
+          if(idx>=0) return {divider:div, elementIndex:e, ficheId:el.id, ficheIndex:idx};
+        }
+      }
+    }
+  }
+  return null;
+}
+function ficheLocation(ficheId){
+  for(var d=0;d<state.dividers.length;d++){
+    var div = state.dividers[d];
+    for(var e=0;e<div.elements.length;e++){
+      if(div.elements[e].type==="fiche" && div.elements[e].id===ficheId)
+        return {divider:div, elementIndex:e};
+    }
+  }
+  return null;
+}
+function firstLine(text){
+  var lines = String(text||"").split("\n");
+  for(var i=0;i<lines.length;i++){ if(lines[i].trim()) return lines[i].trim(); }
+  return "";
+}
+function pageHeading(page){
+  if(!page) return "Page vide";
+  if(page.title && page.title.trim()) return page.title.trim();
+  var fl = firstLine(page.text);
+  return fl || "Page vide";
+}
+function pageExcerpt(page){
+  if(!page) return "";
+  var text = String(page.text||"").trim();
+  if(page.title && page.title.trim()) return text;
+  var lines = text.split("\n");
+  var rest = [];
+  var skipped = false;
+  for(var i=0;i<lines.length;i++){
+    if(!skipped && lines[i].trim()){ skipped = true; continue; }
+    rest.push(lines[i]);
+  }
+  return rest.join("\n").trim();
+}
+function toast(msg){
+  var old = document.querySelector(".toast");
+  if(old) old.remove();
+  var t = document.createElement("div");
+  t.className = "toast"; t.textContent = msg;
+  document.body.appendChild(t);
+  setTimeout(function(){ if(t.parentNode) t.remove(); }, 2600);
+}
+
+/* ---------- Modales ---------- */
+function closeModal(){ document.getElementById("overlay").innerHTML = ""; }
+function showModal(html){
+  document.getElementById("overlay").innerHTML =
+    '<div class="modal-back" data-action="modal-back"><div class="modal" role="dialog">'+html+'</div></div>';
+}
+function confirmModal(title, body, confirmLabel, danger){
+  return new Promise(function(resolve){
+    showModal(
+      "<h3>"+esc(title)+"</h3><p>"+esc(body)+"</p>"+
+      '<div class="modal-actions">'+
+      '<button class="btn" data-confirm="0">Annuler</button>'+
+      '<button class="btn '+(danger?"danger":"primary")+'" data-confirm="1">'+esc(confirmLabel)+"</button></div>"
+    );
+    var back = document.querySelector(".modal-back");
+    back.addEventListener("click", function(ev){
+      var b = ev.target.closest("[data-confirm]");
+      if(b){ closeModal(); resolve(b.getAttribute("data-confirm")==="1"); }
+      else if(ev.target===back){ closeModal(); resolve(false); }
+    });
+  });
+}
+function chooseModal(title, options){
+  /* options: [{value, label, sub, color}] */
+  return new Promise(function(resolve){
+    var html = "<h3>"+esc(title)+'</h3><div class="option-list">';
+    options.forEach(function(o, i){
+      html += '<button class="option-item" data-choice="'+i+'">'+
+        (o.color ? '<span class="dot" style="background:'+esc(o.color)+'"></span>' : "")+
+        "<span>"+esc(o.label)+(o.sub ? ' <small>'+esc(o.sub)+"</small>" : "")+"</span></button>";
+    });
+    html += '</div><div class="modal-actions"><button class="btn" data-choice="-1">Annuler</button></div>';
+    showModal(html);
+    var back = document.querySelector(".modal-back");
+    back.addEventListener("click", function(ev){
+      var b = ev.target.closest("[data-choice]");
+      if(b){
+        var i = parseInt(b.getAttribute("data-choice"),10);
+        closeModal(); resolve(i>=0 ? options[i].value : null);
+      }else if(ev.target===back){ closeModal(); resolve(null); }
+    });
+  });
+}
+
+/* ---------- Rendu ---------- */
+function headerHtml(){
+  var c = counts();
+  return '<header class="top"><div class="top-row">'+
+    "<div style=\"flex:1;min-width:0\"><h1>📚 Classeur virtuel</h1>"+
+    '<div class="counts">'+c.dividers+" intercalaire"+(c.dividers>1?"s":"")+" · "+
+      c.fiches+" fiche"+(c.fiches>1?"s":"")+" · "+c.pages+" page"+(c.pages>1?"s":"")+"</div></div>"+
+    '<span class="save-dot" data-save-status>'+esc(saveStatus)+"</span>"+
+    '<button class="icon-btn" data-action="open-search" aria-label="Rechercher">🔍</button>'+
+    '<button class="icon-btn" data-action="open-install" aria-label="Installer l\'application">⬇️</button>'+
+    "</div></header>";
+}
+function insertRowHtml(dividerId, index, inFicheId){
+  if(inFicheId){
+    return '<div class="insert-row"><button class="insert-btn" data-action="insert-page-fiche" '+
+      'data-fiche="'+esc(inFicheId)+'" data-index="'+index+'">+ Page</button></div>';
+  }
+  return '<div class="insert-row">'+
+    '<button class="insert-btn" data-action="insert-page" data-divider="'+esc(dividerId)+'" data-index="'+index+'">+ Page</button>'+
+    '<button class="insert-btn" data-action="insert-fiche" data-divider="'+esc(dividerId)+'" data-index="'+index+'">+ Fiche</button>'+
+    "</div>";
+}
+function pageCardHtml(page, opts){
+  /* opts: {color, badge, actionsHtml} */
+  var excerpt = pageExcerpt(page);
+  var photo = page.photos && page.photos.length ? page.photos[0] : null;
+  return '<article class="card"><span class="stripe" style="background:'+esc(opts.color)+'"></span>'+
+    (opts.badge ? '<span class="badge">'+esc(opts.badge)+"</span>" : "")+
+    "<h3>"+esc(pageHeading(page))+"</h3>"+
+    (excerpt ? '<p class="excerpt">'+esc(excerpt)+"</p>" : "")+
+    (photo ? '<img class="thumb" src="'+photo.dataUrl+'" alt="Photo de la page">' : "")+
+    '<div class="card-actions">'+opts.actionsHtml+"</div></article>";
+}
+function ficheCardHtml(fiche, divider, elementIndex){
+  var first = fiche.pageIds.length ? state.pages[fiche.pageIds[0]] : null;
+  var n = fiche.pageIds.length;
+  var badge = "Fiche · " + n + " page" + (n>1?"s":"");
+  var actions =
+    '<button class="chip open" data-action="open-fiche" data-fiche="'+esc(fiche.id)+'">Ouvrir</button>'+
+    '<button class="chip" data-action="move-element" data-divider="'+esc(divider.id)+'" data-index="'+elementIndex+'" data-dir="-1">↑ Monter</button>'+
+    '<button class="chip" data-action="move-element" data-divider="'+esc(divider.id)+'" data-index="'+elementIndex+'" data-dir="1">↓ Descendre</button>'+
+    '<button class="chip" data-action="move-fiche-subject" data-fiche="'+esc(fiche.id)+'">Autre matière</button>'+
+    '<button class="chip danger" data-action="delete-fiche" data-fiche="'+esc(fiche.id)+'">Supprimer</button>';
+  if(!first){
+    return '<article class="card"><span class="stripe" style="background:'+esc(divider.color)+'"></span>'+
+      '<span class="badge fiche">'+esc(badge)+'</span><h3>Fiche vide</h3>'+
+      '<div class="card-actions">'+actions+"</div></article>";
+  }
+  var excerpt = pageExcerpt(first);
+  var photo = first.photos && first.photos.length ? first.photos[0] : null;
+  return '<article class="card"><span class="stripe" style="background:'+esc(divider.color)+'"></span>'+
+    '<span class="badge fiche">'+esc(badge)+"</span>"+
+    "<h3>"+esc(pageHeading(first))+"</h3>"+
+    (excerpt ? '<p class="excerpt">'+esc(excerpt)+"</p>" : "")+
+    (photo ? '<img class="thumb" src="'+photo.dataUrl+'" alt="Première page de la fiche">' : "")+
+    '<div class="card-actions">'+actions+"</div></article>";
+}
+function freePageActionsHtml(page, divider, elementIndex){
+  return '<button class="chip open" data-action="open-page" data-page="'+esc(page.id)+'">Ouvrir</button>'+
+    '<button class="chip" data-action="move-element" data-divider="'+esc(divider.id)+'" data-index="'+elementIndex+'" data-dir="-1">↑ Monter</button>'+
+    '<button class="chip" data-action="move-element" data-divider="'+esc(divider.id)+'" data-index="'+elementIndex+'" data-dir="1">↓ Descendre</button>'+
+    '<button class="chip" data-action="page-to-fiche" data-page="'+esc(page.id)+'">Ranger dans une fiche</button>'+
+    '<button class="chip" data-action="page-to-subject" data-page="'+esc(page.id)+'">Autre matière</button>'+
+    '<button class="chip danger" data-action="delete-page" data-page="'+esc(page.id)+'">Supprimer</button>';
+}
+function renderBinder(){
+  if(!state.dividers.length){
+    return headerHtml()+
+      '<div class="empty" style="margin-top:18px">Ton classeur est vide.<br>Crée ton premier intercalaire de matière.</div>'+
+      '<div class="insert-row"><button class="insert-btn" data-action="new-divider">+ Intercalaire</button></div>'+
+      footerHtml();
+  }
+  var current = dividerById(view.dividerId) || state.dividers[0];
+  view.dividerId = current.id;
+  var html = headerHtml();
+  html += '<nav class="tabs">';
+  state.dividers.forEach(function(d){
+    html += '<button class="tab'+(d.id===current.id?" active":"")+'" data-action="select-divider" data-divider="'+esc(d.id)+'">'+
+      '<span class="dot" style="background:'+esc(d.color)+'"></span>'+esc(d.name)+"</button>";
+  });
+  html += '<button class="tab add" data-action="new-divider">+ Intercalaire</button></nav>';
+  html += '<div class="subject-head"><span class="bar" style="background:'+esc(current.color)+'"></span>'+
+    "<h2>"+esc(current.name)+"</h2>"+
+    '<button class="small-btn" data-action="manage-dividers">Gérer les intercalaires</button></div>';
+  html += insertRowHtml(current.id, 0, null);
+  if(!current.elements.length){
+    html += '<div class="empty">Aucune page dans cette matière pour le moment.<br>Ajoute une page ou une fiche avec les boutons +.</div>';
+  }
+  current.elements.forEach(function(el, i){
+    if(el.type==="fiche"){
+      var f = state.fiches[el.id];
+      if(f) html += ficheCardHtml(f, current, i);
+    }else{
+      var p = state.pages[el.id];
+      if(p) html += pageCardHtml(p, {color:current.color, badge:"Page", actionsHtml:freePageActionsHtml(p, current, i)});
+    }
+    html += insertRowHtml(current.id, i+1, null);
+  });
+  html += footerHtml();
+  return html;
+}
+function renderFiche(){
+  var fiche = state.fiches[view.ficheId];
+  var loc = fiche ? ficheLocation(view.ficheId) : null;
+  if(!fiche || !loc){ view = {name:"binder", dividerId:view.dividerId}; return renderBinder(); }
+  var div = loc.divider;
+  var first = fiche.pageIds.length ? state.pages[fiche.pageIds[0]] : null;
+  var html = headerHtml();
+  html += '<button class="back-btn" data-action="back-binder" data-divider="'+esc(div.id)+'">‹ '+esc(div.name)+"</button>";
+  html += '<h2 class="view-title">'+esc(first ? pageHeading(first) : "Fiche vide")+"</h2>";
+  html += '<p class="view-sub"><span class="badge fiche">Fiche · '+fiche.pageIds.length+
+    " page"+(fiche.pageIds.length>1?"s":"")+"</span> dans "+esc(div.name)+"</p>";
+  html += '<div class="card-actions" style="margin:4px 0 6px">'+
+    '<button class="chip" data-action="move-element" data-divider="'+esc(div.id)+'" data-index="'+loc.elementIndex+'" data-dir="-1">↑ Monter la fiche</button>'+
+    '<button class="chip" data-action="move-element" data-divider="'+esc(div.id)+'" data-index="'+loc.elementIndex+'" data-dir="1">↓ Descendre la fiche</button>'+
+    '<button class="chip" data-action="move-fiche-subject" data-fiche="'+esc(fiche.id)+'">Autre matière</button>'+
+    '<button class="chip danger" data-action="delete-fiche" data-fiche="'+esc(fiche.id)+'">Supprimer la fiche</button></div>';
+  html += insertRowHtml(null, 0, fiche.id);
+  if(!fiche.pageIds.length){
+    html += '<div class="empty">Cette fiche est vide.<br>Ajoute sa première page avec le bouton +.</div>';
+  }
+  fiche.pageIds.forEach(function(pid, i){
+    var p = state.pages[pid];
+    if(p){
+      var actions =
+        '<button class="chip open" data-action="open-page" data-page="'+esc(p.id)+'">Ouvrir</button>'+
+        '<button class="chip" data-action="move-page-fiche" data-fiche="'+esc(fiche.id)+'" data-index="'+i+'" data-dir="-1">↑ Monter</button>'+
+        '<button class="chip" data-action="move-page-fiche" data-fiche="'+esc(fiche.id)+'" data-index="'+i+'" data-dir="1">↓ Descendre</button>'+
+        '<button class="chip" data-action="page-out-fiche" data-page="'+esc(p.id)+'">Sortir de la fiche</button>'+
+        '<button class="chip" data-action="page-to-subject" data-page="'+esc(p.id)+'">Autre matière</button>'+
+        '<button class="chip danger" data-action="delete-page" data-page="'+esc(p.id)+'">Supprimer</button>';
+      html += pageCardHtml(p, {color:div.color, badge:"Page "+(i+1)+" / "+fiche.pageIds.length, actionsHtml:actions});
+    }
+    html += insertRowHtml(null, i+1, fiche.id);
+  });
+  html += footerHtml();
+  return html;
+}
+function footerHtml(){
+  return '<p class="footer-note">Tes pages et photos sont enregistrées uniquement dans ce téléphone, dans le navigateur de cette application.</p>';
+}
+
+function renderPage(){
+  var page = state.pages[view.pageId];
+  var loc = page ? pageLocation(view.pageId) : null;
+  if(!page || !loc){ view = {name:"binder", dividerId:view.dividerId}; return renderBinder(); }
+  var div = loc.divider;
+  var inFiche = !!loc.ficheId;
+  var fiche = inFiche ? state.fiches[loc.ficheId] : null;
+  var html = headerHtml();
+  if(view.backTo === "search"){
+    html += '<button class="back-btn" data-action="back-search">‹ Recherche</button>';
+  }else if(inFiche){
+    html += '<button class="back-btn" data-action="open-fiche" data-fiche="'+esc(loc.ficheId)+'">‹ Retour à la fiche</button>';
+  }else{
+    html += '<button class="back-btn" data-action="back-binder" data-divider="'+esc(div.id)+'">‹ '+esc(div.name)+"</button>";
+  }
+  html += '<p class="view-sub">'+esc(div.name)+
+    (inFiche ? ' · <span class="badge fiche">Fiche · Page '+(loc.ficheIndex+1)+" / "+fiche.pageIds.length+"</span>" : ' · <span class="badge">Page libre</span>')+
+    ' · <span data-save-status>'+esc(saveStatus)+"</span></p>";
+  html += '<div class="editor">'+
+    '<input class="title-input" id="page-title" type="text" placeholder="Titre de la page" value="'+esc(page.title)+'">'+
+    '<textarea class="text-input" id="page-text" placeholder="Écris ton cours ici…">'+esc(page.text)+"</textarea>"+
+    '<div class="photos" id="page-photos">';
+  (page.photos||[]).forEach(function(ph, i){
+    html += '<div class="photo"><img src="'+ph.dataUrl+'" alt="Photo '+(i+1)+'" data-action="photo-full" data-index="'+i+'">'+
+      '<div class="p-actions">'+
+      '<button data-action="photo-move" data-index="'+i+'" data-dir="-1" aria-label="Déplacer la photo à gauche">◀</button>'+
+      '<button data-action="photo-move" data-index="'+i+'" data-dir="1" aria-label="Déplacer la photo à droite">▶</button>'+
+      '<button class="del" data-action="photo-delete" data-index="'+i+'" aria-label="Supprimer la photo">✕</button>'+
+      "</div></div>";
+  });
+  html += '<label class="add-photo">📷 Ajouter une photo'+
+    '<input type="file" id="photo-input" accept="image/*" multiple hidden></label>';
+  html += "</div></div>";
+  html += '<div class="page-actions">';
+  if(inFiche){
+    html += '<button class="chip" data-action="move-page-fiche" data-fiche="'+esc(loc.ficheId)+'" data-index="'+loc.ficheIndex+'" data-dir="-1">↑ Monter</button>'+
+      '<button class="chip" data-action="move-page-fiche" data-fiche="'+esc(loc.ficheId)+'" data-index="'+loc.ficheIndex+'" data-dir="1">↓ Descendre</button>'+
+      '<button class="chip" data-action="page-out-fiche" data-page="'+esc(page.id)+'">Sortir de la fiche</button>';
+  }else{
+    html += '<button class="chip" data-action="move-element" data-divider="'+esc(div.id)+'" data-index="'+loc.elementIndex+'" data-dir="-1">↑ Monter</button>'+
+      '<button class="chip" data-action="move-element" data-divider="'+esc(div.id)+'" data-index="'+loc.elementIndex+'" data-dir="1">↓ Descendre</button>'+
+      '<button class="chip" data-action="page-to-fiche" data-page="'+esc(page.id)+'">Ranger dans une fiche</button>';
+  }
+  html += '<button class="chip" data-action="page-to-subject" data-page="'+esc(page.id)+'">Autre matière</button>'+
+    '<button class="chip danger" data-action="delete-page" data-page="'+esc(page.id)+'">Supprimer la page</button></div>';
+  html += footerHtml();
+  return html;
+}
+function normalize(s){
+  return String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+}
+function searchResults(q){
+  var needle = normalize(q.trim());
+  if(!needle) return [];
+  var out = [];
+  state.dividers.forEach(function(div){
+    div.elements.forEach(function(el){
+      if(el.type==="page"){
+        var p = state.pages[el.id];
+        if(p && normalize(p.title+" "+p.text).indexOf(needle)>=0)
+          out.push({page:p, divider:div, ficheId:null});
+      }else{
+        var f = state.fiches[el.id];
+        if(f) f.pageIds.forEach(function(pid){
+          var p = state.pages[pid];
+          if(p && normalize(p.title+" "+p.text).indexOf(needle)>=0)
+            out.push({page:p, divider:div, ficheId:el.id});
+        });
+      }
+    });
+  });
+  return out;
+}
+function renderSearch(){
+  var html = headerHtml();
+  html += '<button class="back-btn" data-action="back-binder" data-divider="'+esc(view.dividerId||"")+'">‹ Classeur</button>';
+  html += '<h2 class="view-title">Rechercher</h2>';
+  html += '<div class="search-box"><input id="search-input" type="search" placeholder="Mot, titre, notion…" value="'+esc(searchQuery)+'"></div>';
+  var results = searchResults(searchQuery);
+  if(searchQuery.trim() && !results.length){
+    html += '<div class="empty">Aucune page ne contient « '+esc(searchQuery.trim())+" ».</div>";
+  }else if(!searchQuery.trim()){
+    html += '<div class="empty">La recherche parcourt toutes les matières,<br>y compris les pages dans les fiches.</div>';
+  }
+  results.forEach(function(r){
+    var excerpt = pageExcerpt(r.page);
+    var photo = r.page.photos && r.page.photos.length ? r.page.photos[0] : null;
+    html += '<div style="margin-bottom:12px"><article class="card"><span class="stripe" style="background:'+esc(r.divider.color)+'"></span>'+
+      '<div class="result-meta">'+esc(r.divider.name)+(r.ficheId ? " · dans une fiche" : " · page libre")+"</div>"+
+      "<h3>"+esc(pageHeading(r.page))+"</h3>"+
+      (excerpt ? '<p class="excerpt">'+esc(excerpt)+"</p>" : "")+
+      (photo ? '<img class="thumb" src="'+photo.dataUrl+'" alt="Photo de la page">' : "")+
+      '<div class="card-actions"><button class="chip open" data-action="open-page-search" data-page="'+esc(r.page.id)+'">Ouvrir</button></div>'+
+      "</article></div>";
+  });
+  html += footerHtml();
+  return html;
+}
+function render(){
+  var app = document.getElementById("app");
+  if(view.name==="fiche") app.innerHTML = renderFiche();
+  else if(view.name==="page") app.innerHTML = renderPage();
+  else if(view.name==="search") app.innerHTML = renderSearch();
+  else app.innerHTML = renderBinder();
+  bindViewInputs();
+  paintSaveStatus();
+}
+function bindViewInputs(){
+  var title = document.getElementById("page-title");
+  var text = document.getElementById("page-text");
+  if(title && text){
+    var page = state.pages[view.pageId];
+    title.addEventListener("input", function(){ page.title = title.value; scheduleSave(); });
+    text.addEventListener("input", function(){ page.text = text.value; scheduleSave(); });
+    var file = document.getElementById("photo-input");
+    if(file) file.addEventListener("change", function(){
+      if(file.files && file.files.length) addPhotos(page, file.files);
+      file.value = "";
+    });
+  }
+  var search = document.getElementById("search-input");
+  if(search){
+    search.addEventListener("input", function(){
+      searchQuery = search.value;
+      var pos = search.selectionStart;
+      render();
+      var again = document.getElementById("search-input");
+      if(again){ again.focus(); try{ again.setSelectionRange(pos,pos); }catch(e){} }
+    });
+  }
+}
+
+/* ---------- Opérations ---------- */
+function newPage(){
+  var p = {id:uid("page"), title:"", text:"", photos:[]};
+  state.pages[p.id] = p;
+  return p;
+}
+function insertPageAt(dividerId, index){
+  var div = dividerById(dividerId); if(!div) return;
+  var p = newPage();
+  div.elements.splice(index, 0, {type:"page", id:p.id});
+  scheduleSave();
+  view = {name:"page", dividerId:div.id, pageId:p.id};
+  render();
+}
+function insertFicheAt(dividerId, index){
+  var div = dividerById(dividerId); if(!div) return;
+  var p = newPage();
+  var f = {id:uid("fiche"), pageIds:[p.id]};
+  state.fiches[f.id] = f;
+  div.elements.splice(index, 0, {type:"fiche", id:f.id});
+  scheduleSave();
+  view = {name:"page", dividerId:div.id, ficheId:f.id, pageId:p.id};
+  render();
+}
+function insertPageInFiche(ficheId, index){
+  var f = state.fiches[ficheId]; if(!f) return;
+  var p = newPage();
+  f.pageIds.splice(index, 0, p.id);
+  scheduleSave();
+  var loc = ficheLocation(ficheId);
+  view = {name:"page", dividerId:loc ? loc.divider.id : view.dividerId, ficheId:ficheId, pageId:p.id};
+  render();
+}
+function removePageFromStructure(pageId){
+  var loc = pageLocation(pageId);
+  if(!loc) return null;
+  if(loc.ficheId){
+    var f = state.fiches[loc.ficheId];
+    f.pageIds.splice(loc.ficheIndex, 1);
+    if(!f.pageIds.length){
+      loc.divider.elements.splice(loc.elementIndex, 1);
+      delete state.fiches[loc.ficheId];
+    }
+  }else{
+    loc.divider.elements.splice(loc.elementIndex, 1);
+  }
+  return loc;
+}
+function deletePage(pageId){
+  var page = state.pages[pageId]; if(!page) return;
+  confirmModal("Supprimer cette page ?",
+    "« "+pageHeading(page)+" » sera définitivement supprimée, avec ses photos.",
+    "Supprimer", true).then(function(ok){
+    if(!ok) return;
+    var loc = removePageFromStructure(pageId);
+    delete state.pages[pageId];
+    scheduleSave();
+    if(view.name==="page" && view.pageId===pageId){
+      if(loc && loc.ficheId && state.fiches[loc.ficheId])
+        view = {name:"fiche", dividerId:loc.divider.id, ficheId:loc.ficheId};
+      else
+        view = {name:"binder", dividerId:loc ? loc.divider.id : view.dividerId};
+    }
+    render();
+    toast("Page supprimée");
+  });
+}
+function deleteFiche(ficheId){
+  var f = state.fiches[ficheId]; if(!f) return;
+  var n = f.pageIds.length;
+  confirmModal("Supprimer cette fiche ?",
+    "La fiche et ses "+n+" page"+(n>1?"s":"")+" seront définitivement supprimées, avec leurs photos.",
+    "Supprimer", true).then(function(ok){
+    if(!ok) return;
+    var loc = ficheLocation(ficheId);
+    f.pageIds.forEach(function(pid){ delete state.pages[pid]; });
+    if(loc) loc.divider.elements.splice(loc.elementIndex, 1);
+    delete state.fiches[ficheId];
+    scheduleSave();
+    view = {name:"binder", dividerId:loc ? loc.divider.id : view.dividerId};
+    render();
+    toast("Fiche supprimée");
+  });
+}
+function moveInArray(arr, index, dir){
+  var target = index + dir;
+  if(index<0 || index>=arr.length || target<0 || target>=arr.length) return false;
+  var tmp = arr[index]; arr[index] = arr[target]; arr[target] = tmp;
+  return true;
+}
+function subjectOptions(excludeId){
+  return state.dividers
+    .filter(function(d){ return d.id !== excludeId; })
+    .map(function(d){ return {value:d.id, label:d.name, color:d.color}; });
+}
+function moveFicheToSubject(ficheId){
+  var loc = ficheLocation(ficheId); if(!loc) return;
+  var opts = subjectOptions(loc.divider.id);
+  if(!opts.length){ toast("Crée d'abord une autre matière"); return; }
+  chooseModal("Ranger la fiche dans…", opts).then(function(targetId){
+    if(!targetId) return;
+    var target = dividerById(targetId);
+    loc.divider.elements.splice(loc.elementIndex, 1);
+    target.elements.push({type:"fiche", id:ficheId});
+    scheduleSave();
+    view = {name:"fiche", dividerId:target.id, ficheId:ficheId};
+    render();
+    toast("Fiche rangée dans "+target.name);
+  });
+}
+function movePageToSubject(pageId){
+  var loc = pageLocation(pageId); if(!loc) return;
+  var opts = subjectOptions(loc.divider.id);
+  if(!opts.length){ toast("Crée d'abord une autre matière"); return; }
+  chooseModal("Ranger la page dans…", opts).then(function(targetId){
+    if(!targetId) return;
+    var target = dividerById(targetId);
+    removePageFromStructure(pageId);
+    target.elements.push({type:"page", id:pageId});
+    scheduleSave();
+    view = {name:"page", dividerId:target.id, pageId:pageId};
+    render();
+    toast("Page rangée dans "+target.name);
+  });
+}
+function pageToFiche(pageId){
+  var loc = pageLocation(pageId); if(!loc || loc.ficheId) return;
+  var opts = [];
+  state.dividers.forEach(function(div){
+    div.elements.forEach(function(el){
+      if(el.type==="fiche"){
+        var f = state.fiches[el.id];
+        if(f){
+          var first = f.pageIds.length ? state.pages[f.pageIds[0]] : null;
+          opts.push({
+            value:el.id,
+            label:first ? pageHeading(first) : "Fiche vide",
+            sub:"· "+div.name+" · "+f.pageIds.length+" page"+(f.pageIds.length>1?"s":""),
+            color:div.color
+          });
+        }
+      }
+    });
+  });
+  if(!opts.length){ toast("Aucune fiche pour le moment : crée d'abord une fiche avec + Fiche"); return; }
+  chooseModal("Ranger dans quelle fiche ?", opts).then(function(ficheId){
+    if(!ficheId) return;
+    removePageFromStructure(pageId);
+    state.fiches[ficheId].pageIds.push(pageId);
+    scheduleSave();
+    var floc = ficheLocation(ficheId);
+    view = {name:"fiche", dividerId:floc ? floc.divider.id : view.dividerId, ficheId:ficheId};
+    render();
+    toast("Page rangée dans la fiche");
+  });
+}
+function pageOutOfFiche(pageId){
+  var loc = pageLocation(pageId); if(!loc || !loc.ficheId) return;
+  var div = loc.divider, elementIndex = loc.elementIndex;
+  removePageFromStructure(pageId);
+  /* Si la fiche a disparu (dernière page), elementIndex pointe déjà au bon endroit. */
+  var insertAt = Math.min(elementIndex+1, div.elements.length);
+  if(!state.fiches[loc.ficheId]) insertAt = Math.min(elementIndex, div.elements.length);
+  div.elements.splice(insertAt, 0, {type:"page", id:pageId});
+  scheduleSave();
+  view = {name:"page", dividerId:div.id, pageId:pageId};
+  render();
+  toast("Page sortie de la fiche");
+}
+
+/* ---------- Photos ---------- */
+function fileToDataUrl(file){
+  return new Promise(function(resolve, reject){
+    var reader = new FileReader();
+    reader.onload = function(){ resolve(reader.result); };
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+function compressDataUrl(dataUrl){
+  return new Promise(function(resolve){
+    var img = new Image();
+    var settled = false;
+    var finish = function(v){ if(!settled){ settled = true; resolve(v); } };
+    img.onload = function(){
+      try{
+        var max = 1600;
+        var w = img.naturalWidth || img.width, h = img.naturalHeight || img.height;
+        if(!w || !h){ finish(dataUrl); return; }
+        var scale = Math.min(1, max / Math.max(w,h));
+        if(scale >= 1 && dataUrl.length < 900000){ finish(dataUrl); return; }
+        var canvas = document.createElement("canvas");
+        canvas.width = Math.round(w*scale); canvas.height = Math.round(h*scale);
+        var ctx = canvas.getContext("2d");
+        if(!ctx){ finish(dataUrl); return; }
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        finish(canvas.toDataURL("image/jpeg", 0.82));
+      }catch(e){ finish(dataUrl); }
+    };
+    img.onerror = function(){ finish(dataUrl); };
+    setTimeout(function(){ finish(dataUrl); }, 4000);
+    img.src = dataUrl;
+  });
+}
+function addPhotos(page, files){
+  var list = Array.prototype.slice.call(files);
+  toast("Ajout de la photo…");
+  var chain = Promise.resolve();
+  list.forEach(function(file){
+    chain = chain.then(function(){
+      return fileToDataUrl(file).then(compressDataUrl).then(function(dataUrl){
+        page.photos = page.photos || [];
+        page.photos.push({id:uid("photo"), dataUrl:dataUrl});
+      }).catch(function(){ toast("Cette photo n'a pas pu être ajoutée"); });
+    });
+  });
+  chain.then(function(){
+    scheduleSave();
+    render();
+    toast(list.length>1 ? "Photos ajoutées ✓" : "Photo ajoutée ✓");
+  });
+}
+function openLightbox(page, index){
+  var photos = page.photos || [];
+  if(!photos[index]) return;
+  var overlay = document.getElementById("overlay");
+  function draw(i){
+    overlay.innerHTML = '<div class="lightbox"><img src="'+photos[i].dataUrl+'" alt="Photo en plein écran">'+
+      '<div class="lb-bar">'+
+      '<button data-lb="prev">‹ Précédente</button>'+
+      '<button data-lb="close">Fermer</button>'+
+      '<button data-lb="next">Suivante ›</button></div></div>';
+    overlay.querySelector(".lightbox").addEventListener("click", function(ev){
+      var b = ev.target.closest("[data-lb]");
+      if(!b){ closeModal(); return; }
+      var act = b.getAttribute("data-lb");
+      if(act==="close") closeModal();
+      else if(act==="prev") draw((i-1+photos.length)%photos.length);
+      else draw((i+1)%photos.length);
+    });
+  }
+  draw(index);
+}
+
+/* ---------- Intercalaires ---------- */
+function dividerFormModal(title, initialName, initialColor, submitLabel){
+  return new Promise(function(resolve){
+    var chosen = initialColor || PALETTE[state.dividers.length % PALETTE.length];
+    var swatches = PALETTE.map(function(c){
+      return '<button type="button" class="swatch'+(c===chosen?" sel":"")+'" data-color="'+c+
+        '" style="background:'+c+'" aria-label="Couleur '+c+'"></button>';
+    }).join("");
+    showModal("<h3>"+esc(title)+"</h3>"+
+      '<input class="field" id="divider-name" type="text" placeholder="Nom de la matière" value="'+esc(initialName||"")+'">'+
+      "<p style=\"margin:0 0 6px;font-weight:600\">Couleur de l'intercalaire</p>"+
+      '<div class="swatches" id="divider-swatches">'+swatches+
+      '<input type="color" id="divider-custom" value="'+esc(chosen)+'" aria-label="Couleur personnalisée" '+
+      'style="width:44px;height:44px;border:none;background:none;padding:0"></div>'+
+      '<div class="modal-actions"><button class="btn" data-form="cancel">Annuler</button>'+
+      '<button class="btn primary" data-form="ok">'+esc(submitLabel)+"</button></div>");
+    var back = document.querySelector(".modal-back");
+    var nameInput = document.getElementById("divider-name");
+    setTimeout(function(){ nameInput.focus(); }, 50);
+    back.addEventListener("click", function(ev){
+      var sw = ev.target.closest("[data-color]");
+      if(sw){
+        chosen = sw.getAttribute("data-color");
+        document.getElementById("divider-custom").value = chosen;
+        back.querySelectorAll(".swatch").forEach(function(el){
+          el.classList.toggle("sel", el.getAttribute("data-color")===chosen);
+        });
+        return;
+      }
+      var b = ev.target.closest("[data-form]");
+      if(b){
+        if(b.getAttribute("data-form")==="ok"){
+          var name = nameInput.value.trim();
+          if(!name){ toast("Donne un nom à la matière"); nameInput.focus(); return; }
+          closeModal(); resolve({name:name, color:chosen});
+        }else{ closeModal(); resolve(null); }
+      }else if(ev.target===back){ closeModal(); resolve(null); }
+    });
+    document.getElementById("divider-custom").addEventListener("input", function(ev){
+      chosen = ev.target.value;
+      back.querySelectorAll(".swatch").forEach(function(el){ el.classList.remove("sel"); });
+    });
+    nameInput.addEventListener("keydown", function(ev){
+      if(ev.key==="Enter") back.querySelector('[data-form="ok"]').click();
+    });
+  });
+}
+function newDivider(){
+  dividerFormModal("Nouvel intercalaire", "", null, "Créer").then(function(res){
+    if(!res) return;
+    var d = {id:uid("div"), name:res.name, color:res.color, elements:[]};
+    state.dividers.push(d);
+    scheduleSave();
+    view = {name:"binder", dividerId:d.id};
+    render();
+    toast("Intercalaire « "+d.name+" » créé");
+  });
+}
+function editDivider(dividerId){
+  var d = dividerById(dividerId); if(!d) return;
+  dividerFormModal("Modifier l'intercalaire", d.name, d.color, "Enregistrer").then(function(res){
+    if(!res) return;
+    d.name = res.name; d.color = res.color;
+    scheduleSave();
+    render();
+    manageDividers();
+  });
+}
+function deleteDivider(dividerId){
+  var d = dividerById(dividerId); if(!d) return;
+  var pageCount = 0, ficheCount = 0;
+  d.elements.forEach(function(el){
+    if(el.type==="page") pageCount++;
+    else { ficheCount++; var f = state.fiches[el.id]; if(f) pageCount += f.pageIds.length; }
+  });
+  var detail = pageCount
+    ? "« "+d.name+" » contient "+ficheCount+" fiche"+(ficheCount>1?"s":"")+" et "+pageCount+
+      " page"+(pageCount>1?"s":"")+" : tout sera définitivement supprimé."
+    : "« "+d.name+" » est vide et sera supprimé.";
+  confirmModal("Supprimer cet intercalaire ?", detail, "Supprimer", true).then(function(ok){
+    if(!ok) return;
+    d.elements.forEach(function(el){
+      if(el.type==="page") delete state.pages[el.id];
+      else{
+        var f = state.fiches[el.id];
+        if(f) f.pageIds.forEach(function(pid){ delete state.pages[pid]; });
+        delete state.fiches[el.id];
+      }
+    });
+    state.dividers = state.dividers.filter(function(x){ return x.id!==dividerId; });
+    if(view.dividerId===dividerId)
+      view.dividerId = state.dividers.length ? state.dividers[0].id : null;
+    scheduleSave();
+    render();
+    if(state.dividers.length) manageDividers();
+    toast("Intercalaire supprimé");
+  });
+}
+function manageDividers(){
+  var rows = state.dividers.map(function(d, i){
+    return '<div class="divider-row"><span class="dot" style="background:'+esc(d.color)+'"></span>'+
+      '<span class="name">'+esc(d.name)+"</span>"+
+      '<button class="mini" data-manage="up" data-divider="'+esc(d.id)+'" '+(i===0?"disabled":"")+' aria-label="Monter">↑</button>'+
+      '<button class="mini" data-manage="down" data-divider="'+esc(d.id)+'" '+(i===state.dividers.length-1?"disabled":"")+' aria-label="Descendre">↓</button>'+
+      '<button class="mini" data-manage="edit" data-divider="'+esc(d.id)+'" aria-label="Modifier">✎</button>'+
+      '<button class="mini danger" data-manage="delete" data-divider="'+esc(d.id)+'" aria-label="Supprimer">✕</button></div>';
+  }).join("");
+  showModal("<h3>Gérer les intercalaires</h3>"+rows+
+    '<div class="modal-actions"><button class="btn" data-manage="add">+ Nouvel intercalaire</button>'+
+    '<button class="btn primary" data-manage="close">Terminé</button></div>');
+  var back = document.querySelector(".modal-back");
+  back.addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-manage]");
+    if(!b){ if(ev.target===back) closeModal(); return; }
+    var act = b.getAttribute("data-manage");
+    var id = b.getAttribute("data-divider");
+    if(act==="close") closeModal();
+    else if(act==="add"){ closeModal(); newDivider(); }
+    else if(act==="edit") editDivider(id);
+    else if(act==="delete") deleteDivider(id);
+    else if(act==="up" || act==="down"){
+      var idx = state.dividers.findIndex(function(d){ return d.id===id; });
+      if(moveInArray(state.dividers, idx, act==="up" ? -1 : 1)){
+        scheduleSave(); render(); manageDividers();
+      }
+    }
+  });
+}
+
+/* ---------- Installation ---------- */
+function openInstall(){
+  var installBtn = deferredInstall
+    ? '<div class="modal-actions"><button class="btn primary" id="do-install">Installer l\'application</button></div>'
+    : "";
+  showModal("<h3>Installer Classeur virtuel</h3>"+
+    "<p><strong>Sur iPhone (Safari)</strong></p>"+
+    '<ol class="install-steps"><li>Ouvre cette page dans <strong>Safari</strong>.</li>'+
+    "<li>Touche le bouton <strong>Partager</strong> (le carré avec une flèche vers le haut).</li>"+
+    "<li>Choisis <strong>« Sur l'écran d'accueil »</strong>, puis <strong>Ajouter</strong>.</li></ol>"+
+    "<p><strong>Sur Android (Chrome)</strong></p>"+
+    '<ol class="install-steps"><li>Ouvre cette page dans <strong>Chrome</strong>.</li>'+
+    "<li>Touche le menu <strong>⋮</strong> en haut à droite.</li>"+
+    "<li>Choisis <strong>« Installer l'application »</strong> ou <strong>« Ajouter à l'écran d'accueil »</strong>.</li></ol>"+
+    "<p>Tes pages et photos restent enregistrées dans ce téléphone, même sans connexion après la première ouverture.</p>"+
+    installBtn+
+    '<div class="modal-actions"><button class="btn primary" data-close-install="1">Compris</button></div>');
+  var back = document.querySelector(".modal-back");
+  back.addEventListener("click", function(ev){
+    if(ev.target.closest("[data-close-install]") || ev.target===back) closeModal();
+  });
+  var btn = document.getElementById("do-install");
+  if(btn) btn.addEventListener("click", function(){
+    if(deferredInstall){
+      deferredInstall.prompt();
+      deferredInstall.userChoice.then(function(){ deferredInstall = null; closeModal(); });
+    }
+  });
+}
+window.addEventListener("beforeinstallprompt", function(ev){
+  ev.preventDefault();
+  deferredInstall = ev;
+});
+
+/* ---------- Actions globales ---------- */
+document.addEventListener("click", function(ev){
+  var el = ev.target.closest("[data-action]");
+  if(!el) return;
+  var action = el.getAttribute("data-action");
+  var dividerId = el.getAttribute("data-divider");
+  var ficheId = el.getAttribute("data-fiche");
+  var pageId = el.getAttribute("data-page");
+  var index = parseInt(el.getAttribute("data-index") || "0", 10);
+  var dir = parseInt(el.getAttribute("data-dir") || "0", 10);
+
+  switch(action){
+    case "select-divider":
+      view = {name:"binder", dividerId:dividerId}; render(); break;
+    case "new-divider": newDivider(); break;
+    case "manage-dividers": manageDividers(); break;
+    case "open-search":
+      view = {name:"search", dividerId:view.dividerId}; render();
+      setTimeout(function(){ var s=document.getElementById("search-input"); if(s) s.focus(); }, 50);
+      break;
+    case "open-install": openInstall(); break;
+    case "back-binder":
+      view = {name:"binder", dividerId:dividerId || view.dividerId}; render(); break;
+    case "back-search":
+      view = {name:"search", dividerId:view.dividerId}; render(); break;
+    case "insert-page": insertPageAt(dividerId, index); break;
+    case "insert-fiche": insertFicheAt(dividerId, index); break;
+    case "insert-page-fiche": insertPageInFiche(ficheId, index); break;
+    case "open-fiche": {
+      var floc = ficheLocation(ficheId);
+      view = {name:"fiche", dividerId:floc ? floc.divider.id : view.dividerId, ficheId:ficheId};
+      render(); break;
+    }
+    case "open-page": {
+      var ploc = pageLocation(pageId);
+      view = {name:"page", dividerId:ploc ? ploc.divider.id : view.dividerId,
+              ficheId:ploc ? ploc.ficheId : null, pageId:pageId};
+      render(); break;
+    }
+    case "open-page-search": {
+      var sloc = pageLocation(pageId);
+      view = {name:"page", dividerId:sloc ? sloc.divider.id : view.dividerId,
+              ficheId:sloc ? sloc.ficheId : null, pageId:pageId, backTo:"search"};
+      render(); break;
+    }
+    case "move-element": {
+      var div = dividerById(dividerId);
+      if(div && moveInArray(div.elements, index, dir)){ scheduleSave(); render(); }
+      break;
+    }
+    case "move-page-fiche": {
+      var f = state.fiches[ficheId];
+      if(f && moveInArray(f.pageIds, index, dir)){ scheduleSave(); render(); }
+      break;
+    }
+    case "delete-page": deletePage(pageId); break;
+    case "delete-fiche": deleteFiche(ficheId); break;
+    case "move-fiche-subject": moveFicheToSubject(ficheId); break;
+    case "page-to-subject": movePageToSubject(pageId); break;
+    case "page-to-fiche": pageToFiche(pageId); break;
+    case "page-out-fiche": pageOutOfFiche(pageId); break;
+    case "photo-full": {
+      var pg = state.pages[view.pageId];
+      if(pg) openLightbox(pg, index);
+      break;
+    }
+    case "photo-move": {
+      var pp = state.pages[view.pageId];
+      if(pp && moveInArray(pp.photos, index, dir)){ scheduleSave(); render(); }
+      break;
+    }
+    case "photo-delete": {
+      var pd = state.pages[view.pageId];
+      if(pd){
+        confirmModal("Supprimer cette photo ?", "La photo sera retirée de la page.", "Supprimer", true)
+          .then(function(ok){
+            if(ok){ pd.photos.splice(index,1); scheduleSave(); render(); }
+          });
+      }
+      break;
+    }
+  }
+});
+
+/* ---------- Démarrage ---------- */
+var readyPromise = loadState().then(function(loaded){
+  state = loaded;
+  if(!state.fiches) state.fiches = {};
+  if(!state.pages) state.pages = {};
+  view.dividerId = state.dividers.length ? state.dividers[0].id : null;
+  render();
+  persist();
+  return state;
+});
+window.ClasseurApp = {
+  ready: readyPromise,
+  getState: function(){ return state; },
+  counts: function(){ return counts(); }
+};
+if("serviceWorker" in navigator){
+  window.addEventListener("load", function(){
+    navigator.serviceWorker.register("sw.js").catch(function(){});
+  });
+}
+</script>
+</body>
+</html>
