@@ -1,5 +1,5 @@
 /* Classeur virtuel — service worker, fonctionnement hors ligne. */
-var CACHE_NAME = "classeur-virtuel-cache-v2";
+var CACHE_NAME = "classeur-virtuel-cache-v3";
 var ASSETS = [
   "./",
   "./index.html",

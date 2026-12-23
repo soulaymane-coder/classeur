@@ -153,6 +153,11 @@ header.top{position:sticky; top:0; z-index:30; margin:0 -14px;
   z-index:90;box-shadow:0 6px 20px rgba(0,0,0,.3);max-width:92vw;text-align:center}
 .install-steps{text-align:left;line-height:1.65;font-size:15px;padding-left:22px;margin:8px 0}
 .footer-note{color:var(--muted);font-size:12.5px;text-align:center;margin-top:26px;line-height:1.5}
+.backup-box{margin-top:26px;background:rgba(255,255,255,.65);border:1.5px dashed #cfc6ad;border-radius:var(--radius);padding:16px;text-align:center}
+.backup-box h3{margin:0 0 6px;font-size:16px}
+.backup-box p{margin:0 0 12px;color:var(--muted);font-size:13.5px;line-height:1.55}
+.backup-actions{display:flex;gap:9px}
+.backup-actions .btn{flex:1}
 </style>
 </head>
 <body>
@@ -529,7 +534,14 @@ function renderFiche(){
   return html;
 }
 function footerHtml(){
-  return '<p class="footer-note">Tes pages et photos sont enregistrées uniquement dans ce téléphone, dans le navigateur de cette application.</p>';
+  return '<section class="backup-box"><h3>🛟 Sauvegarde de ton classeur</h3>'+
+    '<p>Tes pages et photos vivent uniquement dans ce téléphone. Exporte une sauvegarde de temps en temps '+
+    '(par exemple dans Fichiers ou iCloud) : si tu changes de téléphone ou effaces l\'application, tu pourras tout réimporter ici.</p>'+
+    '<div class="backup-actions">'+
+    '<button class="btn primary" data-action="export-backup">Exporter</button>'+
+    '<button class="btn" data-action="import-backup">Importer</button>'+
+    '</div></section>'+
+    '<p class="footer-note">Tes pages et photos sont enregistrées uniquement dans ce téléphone, dans le navigateur de cette application.</p>';
 }
 
 function renderPage(){
@@ -1037,6 +1049,129 @@ function manageDividers(){
   });
 }
 
+
+/* ---------- Sauvegarde (export / import) ---------- */
+function makeBackup(){
+  return {
+    app: "classeur-virtuel",
+    backupVersion: 1,
+    exportedAt: new Date().toISOString(),
+    state: JSON.parse(JSON.stringify(state))
+  };
+}
+function isPlainObject(v){ return !!v && typeof v === "object" && !Array.isArray(v); }
+function validateBackup(data){
+  var st = null;
+  if(isPlainObject(data) && data.app === "classeur-virtuel" && isPlainObject(data.state)) st = data.state;
+  else if(isPlainObject(data) && Array.isArray(data.dividers)) st = data;
+  if(!st) return null;
+  if(!Array.isArray(st.dividers) || !isPlainObject(st.fiches) || !isPlainObject(st.pages)) return null;
+  for(var i=0;i<st.dividers.length;i++){
+    var d = st.dividers[i];
+    if(!isPlainObject(d) || typeof d.id !== "string" || typeof d.name !== "string" ||
+       typeof d.color !== "string" || !Array.isArray(d.elements)) return null;
+    for(var e=0;e<d.elements.length;e++){
+      var el = d.elements[e];
+      if(!isPlainObject(el) || typeof el.id !== "string" ||
+         (el.type !== "page" && el.type !== "fiche")) return null;
+      if(el.type === "page" && !isPlainObject(st.pages[el.id])) return null;
+      if(el.type === "fiche" && !isPlainObject(st.fiches[el.id])) return null;
+    }
+  }
+  var ficheIds = Object.keys(st.fiches);
+  for(var f=0;f<ficheIds.length;f++){
+    var fiche = st.fiches[ficheIds[f]];
+    if(!isPlainObject(fiche) || fiche.id !== ficheIds[f] || !Array.isArray(fiche.pageIds)) return null;
+    for(var fp=0;fp<fiche.pageIds.length;fp++){
+      if(typeof fiche.pageIds[fp] !== "string" || !isPlainObject(st.pages[fiche.pageIds[fp]])) return null;
+    }
+  }
+  var pageIds = Object.keys(st.pages);
+  for(var pg=0;pg<pageIds.length;pg++){
+    var page = st.pages[pageIds[pg]];
+    if(!isPlainObject(page) || page.id !== pageIds[pg]) return null;
+    if(typeof page.title !== "string") page.title = "";
+    if(typeof page.text !== "string") page.text = "";
+    if(!Array.isArray(page.photos)) page.photos = [];
+    page.photos = page.photos.filter(function(photo){
+      return isPlainObject(photo) && typeof photo.dataUrl === "string" &&
+        photo.dataUrl.indexOf("data:image/") === 0;
+    });
+  }
+  if(typeof st.version !== "number") st.version = 1;
+  return st;
+}
+function exportBackup(){
+  var backup = makeBackup();
+  var text = JSON.stringify(backup);
+  var date = new Date().toISOString().slice(0,10);
+  var filename = "classeur-virtuel-sauvegarde-" + date + ".json";
+  var file = null;
+  try{ file = new File([text], filename, {type:"application/json"}); }catch(e){}
+  if(file && navigator.share && navigator.canShare && navigator.canShare({files:[file]})){
+    navigator.share({files:[file], title:"Sauvegarde Classeur virtuel"}).then(function(){
+      toast("Sauvegarde partagée ✓");
+    }).catch(function(err){
+      if(err && err.name === "AbortError") return;
+      downloadBackup(text, filename);
+    });
+    return;
+  }
+  downloadBackup(text, filename);
+}
+function downloadBackup(text, filename){
+  var blob = new Blob([text], {type:"application/json"});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+  toast("Sauvegarde exportée ✓");
+}
+function importBackup(){
+  var input = document.createElement("input");
+  input.type = "file";
+  input.accept = "application/json,.json";
+  input.style.display = "none";
+  document.body.appendChild(input);
+  input.addEventListener("change", function(){
+    var file = input.files && input.files[0];
+    input.remove();
+    if(!file) return;
+    file.text().then(function(text){
+      var parsed = null;
+      try{ parsed = JSON.parse(text); }catch(e){}
+      var imported = parsed ? validateBackup(parsed) : null;
+      if(!imported){
+        toast("Ce fichier n'est pas une sauvegarde du classeur");
+        return;
+      }
+      var nDiv = imported.dividers.length;
+      var nFiches = Object.keys(imported.fiches).length;
+      var nPages = Object.keys(imported.pages).length;
+      confirmModal("Importer cette sauvegarde ?",
+        "Elle contient " + nDiv + " intercalaire" + (nDiv>1?"s":"") + ", " +
+        nFiches + " fiche" + (nFiches>1?"s":"") + " et " +
+        nPages + " page" + (nPages>1?"s":"") +
+        ". Elle remplacera tout le contenu actuel de ton classeur. " +
+        "Si tu as des pages récentes, exporte d'abord une sauvegarde du classeur actuel.",
+        "Importer et remplacer", true).then(function(ok){
+        if(!ok) return;
+        state = imported;
+        view = {name:"binder", dividerId: state.dividers.length ? state.dividers[0].id : null,
+                ficheId:null, pageId:null, backTo:null};
+        searchQuery = "";
+        persist();
+        render();
+        toast("Sauvegarde importée ✓");
+      });
+    }).catch(function(){ toast("Impossible de lire ce fichier"); });
+  });
+  input.click();
+}
+
 /* ---------- Installation ---------- */
 function openInstall(){
   var installBtn = deferredInstall
@@ -1092,6 +1227,8 @@ document.addEventListener("click", function(ev){
       setTimeout(function(){ var s=document.getElementById("search-input"); if(s) s.focus(); }, 50);
       break;
     case "open-install": openInstall(); break;
+    case "export-backup": exportBackup(); break;
+    case "import-backup": importBackup(); break;
     case "back-binder":
       view = {name:"binder", dividerId:dividerId || view.dividerId}; render(); break;
     case "back-search":
@@ -1168,7 +1305,9 @@ var readyPromise = loadState().then(function(loaded){
 window.ClasseurApp = {
   ready: readyPromise,
   getState: function(){ return state; },
-  counts: function(){ return counts(); }
+  counts: function(){ return counts(); },
+  makeBackup: makeBackup,
+  validateBackup: validateBackup
 };
 if("serviceWorker" in navigator){
   window.addEventListener("load", function(){
