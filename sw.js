@@ -1,9 +1,11 @@
 /* Classeur virtuel — service worker, fonctionnement hors ligne. */
-var CACHE_NAME = "classeur-virtuel-cache-v3";
+var CACHE_NAME = "classeur-virtuel-cache-v4";
 var ASSETS = [
   "./",
   "./index.html",
-  "./manifest.webmanifest"
+  "./manifest.webmanifest",
+  "./pdf.min.js",
+  "./pdf.worker.min.js"
 ];
 
 self.addEventListener("install", function (event) {

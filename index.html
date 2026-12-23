@@ -59,7 +59,7 @@ header.top{position:sticky; top:0; z-index:30; margin:0 -14px;
 .small-btn:active{transform:scale(.97)}
 .insert-row{display:flex;gap:8px;align-items:center;margin:8px 0}
 .insert-row::before,.insert-row::after{content:"";flex:1;border-top:2px dashed #cfc6ad}
-.insert-btn{padding:7px 14px;border-radius:999px;background:#fff;border:1.5px dashed #a99e80;
+.insert-btn{padding:7px 11px;border-radius:999px;background:#fff;border:1.5px dashed #a99e80;
   font-size:13.5px;font-weight:700;color:var(--navy);flex:none}
 .insert-btn:active{background:#f0e9d8}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
@@ -158,6 +158,9 @@ header.top{position:sticky; top:0; z-index:30; margin:0 -14px;
 .backup-box p{margin:0 0 12px;color:var(--muted);font-size:13.5px;line-height:1.55}
 .backup-actions{display:flex;gap:9px}
 .backup-actions .btn{flex:1}
+.progress-track{height:12px;border-radius:999px;background:#ece4cf;overflow:hidden;margin:14px 0 8px}
+.progress-bar{height:100%;width:0;background:var(--navy2);border-radius:999px;transition:width .2s}
+.progress-text{font-weight:700;color:var(--navy);text-align:center;margin:0}
 </style>
 </head>
 <body>
@@ -248,15 +251,15 @@ var saveTimer = null, saveStatus = "";
 function persist(){
   saveStatus = "Enregistrement…"; paintSaveStatus();
   var snapshot = JSON.stringify(state);
-  var done = function(){ saveStatus = "Enregistré ✓"; paintSaveStatus(); };
-  var fail = function(){ saveStatus = "⚠ Enregistrement impossible (stockage plein ?)"; paintSaveStatus(); };
+  var done = function(){ saveStatus = "Enregistré ✓"; paintSaveStatus(); return true; };
+  var fail = function(){ saveStatus = "⚠ Enregistrement impossible (stockage plein ?)"; paintSaveStatus(); return false; };
   if(idb){
-    idbSet(idb, STORAGE_KEY, JSON.parse(snapshot)).then(done).catch(function(){
-      try{ localStorage.setItem(STORAGE_KEY, snapshot); done(); }catch(e){ fail(); }
+    return idbSet(idb, STORAGE_KEY, JSON.parse(snapshot)).then(done).catch(function(){
+      try{ localStorage.setItem(STORAGE_KEY, snapshot); return done(); }catch(e){ return fail(); }
     });
-  }else{
-    try{ localStorage.setItem(STORAGE_KEY, snapshot); done(); }catch(e){ fail(); }
   }
+  try{ localStorage.setItem(STORAGE_KEY, snapshot); return Promise.resolve(done()); }
+  catch(e){ return Promise.resolve(fail()); }
 }
 function scheduleSave(){
   saveStatus = "Modification…"; paintSaveStatus();
@@ -410,11 +413,14 @@ function headerHtml(){
 function insertRowHtml(dividerId, index, inFicheId){
   if(inFicheId){
     return '<div class="insert-row"><button class="insert-btn" data-action="insert-page-fiche" '+
-      'data-fiche="'+esc(inFicheId)+'" data-index="'+index+'">+ Page</button></div>';
+      'data-fiche="'+esc(inFicheId)+'" data-index="'+index+'">+ Page</button>'+
+      '<button class="insert-btn" data-action="insert-pdf-fiche" '+
+      'data-fiche="'+esc(inFicheId)+'" data-index="'+index+'">+ PDF</button></div>';
   }
   return '<div class="insert-row">'+
     '<button class="insert-btn" data-action="insert-page" data-divider="'+esc(dividerId)+'" data-index="'+index+'">+ Page</button>'+
     '<button class="insert-btn" data-action="insert-fiche" data-divider="'+esc(dividerId)+'" data-index="'+index+'">+ Fiche</button>'+
+    '<button class="insert-btn" data-action="insert-pdf" data-divider="'+esc(dividerId)+'" data-index="'+index+'">+ PDF</button>'+
     "</div>";
 }
 function pageCardHtml(page, opts){
@@ -481,7 +487,7 @@ function renderBinder(){
     '<button class="small-btn" data-action="manage-dividers">Gérer les intercalaires</button></div>';
   html += insertRowHtml(current.id, 0, null);
   if(!current.elements.length){
-    html += '<div class="empty">Aucune page dans cette matière pour le moment.<br>Ajoute une page ou une fiche avec les boutons +.</div>';
+    html += '<div class="empty">Aucune page dans cette matière pour le moment.<br>Ajoute une page, une fiche ou un PDF avec les boutons +.</div>';
   }
   current.elements.forEach(function(el, i){
     if(el.type==="fiche"){
@@ -1050,6 +1056,248 @@ function manageDividers(){
 }
 
 
+
+/* ---------- Import PDF (conversion 100 % locale, PDF.js) ---------- */
+var PDF_MAX_BYTES = 60 * 1024 * 1024;
+var PDF_CONFIRM_PAGES = 20;
+var pdfImportBusy = false;
+var pdfImportCancelled = false;
+var pdfLibPromise = null;
+
+function infoModal(title, body){
+  return new Promise(function(resolve){
+    showModal("<h3>"+esc(title)+"</h3><p>"+esc(body)+"</p>"+
+      '<div class="modal-actions"><button class="btn primary" data-info-ok="1">Compris</button></div>');
+    var back = document.querySelector(".modal-back");
+    back.addEventListener("click", function(ev){
+      if(ev.target.closest("[data-info-ok]") || ev.target===back){ closeModal(); resolve(); }
+    });
+  });
+}
+function loadPdfLib(){
+  if(window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if(pdfLibPromise) return pdfLibPromise;
+  pdfLibPromise = new Promise(function(resolve, reject){
+    var script = document.createElement("script");
+    script.src = "pdf.min.js";
+    script.onload = function(){
+      if(window.pdfjsLib){
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = "pdf.worker.min.js";
+        resolve(window.pdfjsLib);
+      }else{
+        pdfLibPromise = null;
+        reject(new Error("pdf-lib-missing"));
+      }
+    };
+    script.onerror = function(){ pdfLibPromise = null; reject(new Error("pdf-lib-load")); };
+    document.head.appendChild(script);
+  });
+  return pdfLibPromise;
+}
+function pdfProgressModal(fileName){
+  showModal("<h3>📄 Ajout du PDF</h3>"+
+    "<p style=\"margin:0\">"+esc(fileName)+"</p>"+
+    '<div class="progress-track"><div class="progress-bar" id="pdf-progress-bar"></div></div>'+
+    '<p class="progress-text" id="pdf-progress-text">Ouverture du PDF…</p>'+
+    "<p style=\"color:var(--muted);font-size:13.5px\">Chaque page du PDF devient une page du classeur. "+
+    "La conversion se fait dans ton téléphone, rien n'est envoyé sur internet.</p>"+
+    '<div class="modal-actions"><button class="btn" id="pdf-cancel">Annuler</button></div>');
+  var cancel = document.getElementById("pdf-cancel");
+  if(cancel) cancel.addEventListener("click", function(){
+    pdfImportCancelled = true;
+    var t = document.getElementById("pdf-progress-text");
+    if(t) t.textContent = "Annulation…";
+  });
+}
+function pdfProgress(done, total){
+  var bar = document.getElementById("pdf-progress-bar");
+  var text = document.getElementById("pdf-progress-text");
+  if(bar) bar.style.width = Math.round(done * 100 / Math.max(total,1)) + "%";
+  if(text) text.textContent = "Page " + done + "/" + total + "…";
+}
+function renderPdfPage(pdfPage){
+  var base = pdfPage.getViewport({scale:1});
+  var maxW = 1400, maxH = 2000;
+  var scale = Math.min(maxW / base.width, maxH / base.height);
+  scale = Math.max(0.5, Math.min(scale, 3));
+  var viewport = pdfPage.getViewport({scale:scale});
+  var canvas = document.createElement("canvas");
+  canvas.width = Math.max(1, Math.round(viewport.width));
+  canvas.height = Math.max(1, Math.round(viewport.height));
+  var ctx = canvas.getContext("2d");
+  if(!ctx) return Promise.reject(new Error("canvas"));
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  return pdfPage.render({canvasContext:ctx, viewport:viewport}).promise.then(function(){
+    return canvas.toDataURL("image/jpeg", 0.82);
+  });
+}
+function pdfBaseName(name){
+  var base = String(name || "PDF").replace(/\.pdf$/i, "").trim();
+  if(!base) base = "PDF";
+  if(base.length > 70) base = base.slice(0, 70).trim();
+  return base;
+}
+function insertPdfPages(pages, target){
+  if(target.ficheId){
+    var fiche = state.fiches[target.ficheId];
+    if(!fiche) return false;
+    var at = Math.max(0, Math.min(target.index, fiche.pageIds.length));
+    var ids = pages.map(function(p){ return p.id; });
+    fiche.pageIds.splice.apply(fiche.pageIds, [at, 0].concat(ids));
+    return true;
+  }
+  var div = dividerById(target.dividerId);
+  if(!div) return false;
+  var idx = Math.max(0, Math.min(target.index, div.elements.length));
+  var elements = pages.map(function(p){ return {type:"page", id:p.id}; });
+  div.elements.splice.apply(div.elements, [idx, 0].concat(elements));
+  return true;
+}
+function importPdfFile(file, target){
+  if(pdfImportBusy){ toast("Un PDF est déjà en cours d'ajout"); return Promise.resolve(false); }
+  if(!file) return Promise.resolve(false);
+  var looksPdf = /pdf$/i.test(file.name || "") ||
+    (file.type && file.type.indexOf("pdf") >= 0);
+  if(!looksPdf){
+    return infoModal("Ce n'est pas un PDF",
+      "« " + (file.name || "Ce fichier") + " » ne semble pas être un fichier PDF. Choisis un fichier qui se termine par .pdf.")
+      .then(function(){ return false; });
+  }
+  if(file.size > PDF_MAX_BYTES){
+    return infoModal("PDF trop gros",
+      "Ce PDF fait " + Math.round(file.size / 1048576) + " Mo. Pour ne pas saturer le stockage du téléphone, " +
+      "le classeur accepte les PDF jusqu'à 60 Mo. Essaie de le découper en plusieurs PDF plus petits.")
+      .then(function(){ return false; });
+  }
+  pdfImportBusy = true;
+  pdfImportCancelled = false;
+  pdfProgressModal(file.name || "PDF");
+  var pdfDoc = null;
+  var loadingTask = null;
+  function cleanup(){
+    pdfImportBusy = false;
+    if(pdfDoc && pdfDoc.destroy) pdfDoc.destroy().catch(function(){});
+    else if(loadingTask && loadingTask.destroy) loadingTask.destroy().catch(function(){});
+  }
+  return file.arrayBuffer().then(function(buffer){
+    var head = new Uint8Array(buffer.slice(0, 1024));
+    var headText = "";
+    for(var i=0;i<head.length;i++) headText += String.fromCharCode(head[i]);
+    if(headText.indexOf("%PDF-") < 0){
+      var notPdf = new Error("not-pdf"); notPdf.name = "InvalidPDFException"; throw notPdf;
+    }
+    return loadPdfLib().then(function(pdfjsLib){
+      loadingTask = pdfjsLib.getDocument({data:new Uint8Array(buffer)});
+      return loadingTask.promise;
+    });
+  }).then(function(doc){
+    pdfDoc = doc;
+    var total = doc.numPages;
+    if(!total) throw new Error("empty-pdf");
+    var proceed = Promise.resolve(true);
+    if(total > PDF_CONFIRM_PAGES){
+      closeModal();
+      proceed = confirmModal("Gros PDF : " + total + " pages",
+        "Ce PDF contient " + total + " pages. Elles deviendront " + total +
+        " pages du classeur, ce qui peut prendre un moment et beaucoup de place dans le téléphone. " +
+        "Tu pourras exporter une sauvegarde ensuite. On y va ?",
+        "Convertir les " + total + " pages", false);
+    }
+    return proceed.then(function(ok){
+      if(!ok || pdfImportCancelled){
+        closeModal(); cleanup();
+        toast("Ajout du PDF annulé");
+        return false;
+      }
+      if(total > PDF_CONFIRM_PAGES) pdfProgressModal(file.name || "PDF");
+      var baseName = pdfBaseName(file.name);
+      var pages = [];
+      var chain = Promise.resolve();
+      var renderOne = function(n){
+        return function(){
+          if(pdfImportCancelled) throw new Error("pdf-cancelled");
+          pdfProgress(n - 1, total);
+          return doc.getPage(n).then(renderPdfPage).then(function(dataUrl){
+            pages.push({
+              id: uid("page"),
+              title: baseName + " · p. " + n + "/" + total,
+              text: "",
+              photos: [{id:uid("photo"), dataUrl:dataUrl}]
+            });
+            pdfProgress(n, total);
+          });
+        };
+      };
+      for(var n=1;n<=total;n++) chain = chain.then(renderOne(n));
+      return chain.then(function(){
+        if(pdfImportCancelled) throw new Error("pdf-cancelled");
+        pages.forEach(function(p){ state.pages[p.id] = p; });
+        if(!insertPdfPages(pages, target)){
+          pages.forEach(function(p){ delete state.pages[p.id]; });
+          throw new Error("target-gone");
+        }
+        return persist().then(function(saved){
+          closeModal(); cleanup();
+          if(target.ficheId){
+            var loc = ficheLocation(target.ficheId);
+            view = {name:"fiche", dividerId:loc ? loc.divider.id : view.dividerId, ficheId:target.ficheId};
+          }else{
+            view = {name:"binder", dividerId:target.dividerId};
+          }
+          render();
+          if(saved) toast("PDF ajouté : " + total + " page" + (total>1?"s":"") + " ✓");
+          else toast("PDF ajouté, mais l'enregistrement a échoué (stockage plein ?)");
+          return true;
+        });
+      });
+    });
+  }).catch(function(err){
+    closeModal(); cleanup();
+    if(err && err.message === "pdf-cancelled"){
+      toast("Ajout du PDF annulé");
+      return false;
+    }
+    var name = err && err.name ? err.name : "";
+    var message = err && err.message ? String(err.message) : "";
+    if(name === "PasswordException" || /password/i.test(message)){
+      return infoModal("PDF protégé par mot de passe",
+        "Ce PDF demande un mot de passe pour s'ouvrir, le classeur ne peut pas le convertir. " +
+        "Ouvre-le d'abord avec son mot de passe, enregistre une copie sans protection, puis réessaie.")
+        .then(function(){ return false; });
+    }
+    if(message === "pdf-lib-load" || message === "pdf-lib-missing"){
+      return infoModal("Moteur PDF indisponible",
+        "Le classeur n'a pas pu charger son moteur PDF. Si c'est ton premier PDF et que tu es hors ligne, " +
+        "connecte-toi une fois pour finir la mise à jour de l'application, puis réessaie : ensuite, les PDF fonctionneront aussi hors ligne.")
+        .then(function(){ return false; });
+    }
+    if(name === "InvalidPDFException" || /invalid pdf/i.test(message)){
+      return infoModal("PDF illisible",
+        "Ce fichier n'a pas pu être lu comme un PDF : il est peut-être corrompu ou ce n'est pas un vrai PDF. " +
+        "Essaie avec un autre fichier.")
+        .then(function(){ return false; });
+    }
+    return infoModal("Ajout du PDF impossible",
+      "Quelque chose s'est mal passé pendant la conversion, aucune page n'a été ajoutée. " +
+      "Réessaie, ou essaie avec un PDF plus petit.")
+      .then(function(){ return false; });
+  });
+}
+function choosePdf(target){
+  var input = document.createElement("input");
+  input.type = "file";
+  input.accept = "application/pdf,.pdf";
+  input.style.display = "none";
+  document.body.appendChild(input);
+  input.addEventListener("change", function(){
+    var file = input.files && input.files[0];
+    input.remove();
+    if(file) importPdfFile(file, target);
+  });
+  input.click();
+}
+
 /* ---------- Sauvegarde (export / import) ---------- */
 function makeBackup(){
   return {
@@ -1236,6 +1484,8 @@ document.addEventListener("click", function(ev){
     case "insert-page": insertPageAt(dividerId, index); break;
     case "insert-fiche": insertFicheAt(dividerId, index); break;
     case "insert-page-fiche": insertPageInFiche(ficheId, index); break;
+    case "insert-pdf": choosePdf({dividerId:dividerId, ficheId:null, index:index}); break;
+    case "insert-pdf-fiche": choosePdf({dividerId:null, ficheId:ficheId, index:index}); break;
     case "open-fiche": {
       var floc = ficheLocation(ficheId);
       view = {name:"fiche", dividerId:floc ? floc.divider.id : view.dividerId, ficheId:ficheId};
@@ -1307,7 +1557,8 @@ window.ClasseurApp = {
   getState: function(){ return state; },
   counts: function(){ return counts(); },
   makeBackup: makeBackup,
-  validateBackup: validateBackup
+  validateBackup: validateBackup,
+  importPdfFile: importPdfFile
 };
 if("serviceWorker" in navigator){
   window.addEventListener("load", function(){
