@@ -49,6 +49,7 @@ header.top{position:sticky; top:0; z-index:30; margin:0 -14px;
   border-radius:12px; background:#fff; color:var(--ink);
   border:2px solid transparent; font-weight:600; font-size:14.5px; box-shadow:var(--shadow)}
 .tab .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.tab .tab-count{background:#eef2f8;color:var(--navy);border-radius:999px;padding:1px 8px;font-size:12.5px;font-weight:700}
 .tab.active{border-color:var(--ink)}
 .tab.add{border:2px dashed #b9b09a; box-shadow:none; color:var(--muted); background:transparent}
 .subject-head{display:flex;align-items:center;gap:10px;margin:12px 2px 4px}
@@ -621,6 +622,39 @@ function counts(){
     pages: Object.keys(state.pages).length
   };
 }
+function firstNonEmptyDividerId(st){
+  st = st || state;
+  for(var i=0;i<st.dividers.length;i++){
+    if(st.dividers[i].elements && st.dividers[i].elements.length) return st.dividers[i].id;
+  }
+  return st.dividers.length ? st.dividers[0].id : null;
+}
+function repairOrphans(st){
+  /* Une fiche/page présente dans les compteurs mais référencée par aucun
+     intercalaire serait invisible : la rattacher au premier intercalaire
+     plutôt que la perdre de vue. Renvoie le nombre d'éléments réparés. */
+  if(!st || !Array.isArray(st.dividers) || !isPlainObject(st.fiches) || !isPlainObject(st.pages)) return 0;
+  var referencedFiches = {}, referencedPages = {};
+  st.dividers.forEach(function(d){
+    (d.elements || []).forEach(function(el){
+      if(el.type === "fiche") referencedFiches[el.id] = true;
+      if(el.type === "page") referencedPages[el.id] = true;
+    });
+  });
+  Object.keys(st.fiches).forEach(function(fid){
+    (st.fiches[fid].pageIds || []).forEach(function(pid){ referencedPages[pid] = true; });
+  });
+  var orphanFiches = Object.keys(st.fiches).filter(function(fid){ return !referencedFiches[fid]; });
+  var orphanPages = Object.keys(st.pages).filter(function(pid){ return !referencedPages[pid]; });
+  if(!orphanFiches.length && !orphanPages.length) return 0;
+  if(!st.dividers.length){
+    st.dividers.push({id:uid("div"), name:"Récupérées", color:"#0090ff", elements:[]});
+  }
+  var target = st.dividers[0];
+  orphanFiches.forEach(function(fid){ target.elements.push({type:"fiche", id:fid}); });
+  orphanPages.forEach(function(pid){ target.elements.push({type:"page", id:pid}); });
+  return orphanFiches.length + orphanPages.length;
+}
 function pageLocation(pageId){
   for(var d=0;d<state.dividers.length;d++){
     var div = state.dividers[d];
@@ -807,7 +841,8 @@ function renderBinder(){
   html += '<nav class="tabs">';
   state.dividers.forEach(function(d){
     html += '<button class="tab'+(d.id===current.id?" active":"")+'" data-action="select-divider" data-divider="'+esc(d.id)+'">'+
-      '<span class="dot" style="background:'+esc(d.color)+'"></span>'+esc(d.name)+"</button>";
+      '<span class="dot" style="background:'+esc(d.color)+'"></span>'+esc(d.name)+
+      (d.elements.length ? ' <span class="tab-count">'+d.elements.length+"</span>" : "")+"</button>";
   });
   html += '<button class="tab add" data-action="new-divider">+ Intercalaire</button></nav>';
   html += '<div class="subject-head"><span class="bar" style="background:'+esc(current.color)+'"></span>'+
@@ -815,7 +850,16 @@ function renderBinder(){
     '<button class="small-btn" data-action="manage-dividers">Gérer les intercalaires</button></div>';
   html += insertRowHtml(current.id, 0, null);
   if(!current.elements.length){
-    html += '<div class="empty">Aucune page dans cette matière pour le moment.<br>Ajoute une page, une fiche ou un PDF avec les boutons +.</div>';
+    var cAll = counts();
+    var elsewhere = state.dividers.reduce(function(n,d){ return n + d.elements.length; }, 0);
+    if(elsewhere > 0){
+      html += '<div class="empty">Cette matière est vide, mais ton classeur contient bien '+
+        cAll.fiches+" fiche"+(cAll.fiches>1?"s":"")+" et "+cAll.pages+" page"+(cAll.pages>1?"s":"")+
+        ' dans les autres matières.<br>Touche un intercalaire ci-dessus — le nombre indique combien il contient d\'éléments.'+
+        '<div style="margin-top:14px"><button class="btn primary" data-action="go-first-nonempty" style="padding:11px 18px">Voir mes fiches</button></div></div>';
+    }else{
+      html += '<div class="empty">Aucune page dans cette matière pour le moment.<br>Ajoute une page, une fiche ou un PDF avec les boutons +.</div>';
+    }
   }
   current.elements.forEach(function(el, i){
     if(el.type==="fiche"){
@@ -1679,6 +1723,7 @@ function validateBackup(data){
     });
   }
   if(typeof st.version !== "number") st.version = 1;
+  repairOrphans(st);
   return st;
 }
 function exportBackup(){
@@ -1741,7 +1786,7 @@ function importBackup(){
         if(!ok) return;
         state = imported;
         collectPhotos(state).forEach(function(ph){ dirtyImageIds[ph.id] = true; });
-        view = {name:"binder", dividerId: state.dividers.length ? state.dividers[0].id : null,
+        view = {name:"binder", dividerId: firstNonEmptyDividerId(state),
                 ficheId:null, pageId:null, backTo:null};
         searchQuery = "";
         render();
@@ -1762,6 +1807,7 @@ function importBackup(){
 var driveToken = null, driveTokenExpiry = 0, driveTokenClient = null;
 var driveStatus = "";
 var driveAutoTimer = null, driveRetryTimer = null, driveBusy = false;
+var driveRestoreFirst = false; /* sauvegarde Drive inconnue de cet appareil : restaurer d'abord, jamais d'auto-écrasement */
 var driveFetchImpl = null; /* injectable pour les tests */
 function driveFetch(url, opts){
   var f = driveFetchImpl || window.fetch;
@@ -1806,7 +1852,8 @@ function driveConnect(){
           if(resp && resp.access_token){
             driveToken = resp.access_token;
             driveTokenExpiry = Date.now() + ((resp.expires_in || 3600) * 1000);
-            setDriveStatus("Google Drive connecté. Sauvegarde automatique activée.");
+            setDriveStatus("Google Drive connecté. Vérification de la sauvegarde existante…");
+            driveCheckRemoteOnConnect();
             resolve(true);
           }else{
             setDriveStatus("Connexion Google Drive annulée ou refusée" +
@@ -1838,6 +1885,51 @@ function driveFindFile(){
       return data.files && data.files.length ? data.files[0] : null;
     });
 }
+
+function driveCountsText(c){
+  return c.dividers+" intercalaire"+(c.dividers>1?"s":"")+", "+c.fiches+" fiche"+(c.fiches>1?"s":"")+
+    ", "+c.pages+" page"+(c.pages>1?"s":"");
+}
+function driveRemoteCounts(remote){
+  return driveFetch("https://www.googleapis.com/drive/v3/files/" + remote.id + "?alt=media")
+    .then(function(r){ if(!r.ok) throw new Error("drive-download-" + r.status); return r.text(); })
+    .then(function(text){
+      var parsed = null;
+      try{ parsed = JSON.parse(text); }catch(e){}
+      var st = parsed ? validateBackup(parsed) : null;
+      if(!st) return null;
+      return {dividers:st.dividers.length, fiches:Object.keys(st.fiches).length,
+              pages:Object.keys(st.pages).length, bytes:text.length};
+    }).catch(function(){ return null; });
+}
+function driveCheckRemoteOnConnect(){
+  var meta = driveMeta();
+  return driveFindFile().then(function(remote){
+    if(!remote){
+      driveRestoreFirst = false;
+      setDriveStatus("Google Drive connecté. Sauvegarde automatique activée.");
+      return;
+    }
+    var known = meta.lastRemoteModified && remote.modifiedTime === meta.lastRemoteModified;
+    if(known){
+      driveRestoreFirst = false;
+      setDriveStatus("Google Drive connecté. Sauvegarde automatique activée.");
+      return;
+    }
+    /* Sauvegarde existante inconnue de cet appareil : ne jamais écraser,
+       proposer la restauration d'abord. */
+    driveRestoreFirst = true;
+    return driveRemoteCounts(remote).then(function(rc){
+      var when = remote.modifiedTime ? new Date(remote.modifiedTime).toLocaleString("fr-FR") : "date inconnue";
+      setDriveStatus("⚠ Une sauvegarde existe déjà sur Google Drive ("+when+
+        (rc ? " : "+driveCountsText(rc) : "")+"). Cet appareil contient "+driveCountsText(counts())+
+        ". Touche « Restaurer depuis Drive » pour la récupérer : la sauvegarde automatique est bloquée pour ne pas l'écraser.");
+    });
+  }).catch(function(){
+    setDriveStatus("Google Drive connecté, mais impossible de vérifier la sauvegarde existante (hors ligne ?). Sauvegarde automatique en pause par prudence.");
+    driveRestoreFirst = true;
+  });
+}
 function driveUpload(fileId, text){
   var blob = new Blob([text], {type:"application/json"});
   if(fileId){
@@ -1866,38 +1958,48 @@ function driveSaveNow(manual){
     setDriveStatus("Sauvegarde sur Google Drive…");
     var meta = driveMeta();
     return driveFindFile().then(function(remote){
-      var conflict = remote && remote.modifiedTime &&
-        (!meta.lastRemoteModified || remote.modifiedTime !== meta.lastRemoteModified);
-      var proceed = Promise.resolve(true);
-      if(conflict){
-        proceed = confirmModal("Sauvegarde Drive plus récente",
-          "La sauvegarde sur Google Drive a été modifiée le " +
-          new Date(remote.modifiedTime).toLocaleString("fr-FR") +
-          ", après la dernière sauvegarde de ce téléphone. L'écraser avec le classeur de ce téléphone ? " +
-          "Annule pour garder la version Drive et la restaurer à la place.",
-          "Écraser avec ce téléphone", true);
-      }
-      return proceed.then(function(go){
-        if(!go){
+      if(!remote) return {remote:null, rc:null, danger:false, unknown:false};
+      var unknown = !meta.lastRemoteModified || remote.modifiedTime !== meta.lastRemoteModified;
+      var localBytes = approxStateBytes(state);
+      var remoteBytes = parseInt(remote.size || "0", 10) || 0;
+      var muchRicher = remoteBytes > 102400 && remoteBytes > localBytes * 2;
+      if(!unknown && !muchRicher) return {remote:remote, rc:null, danger:false, unknown:false};
+      return driveRemoteCounts(remote).then(function(rc){
+        var local = counts();
+        var richer = rc ? (rc.pages > local.pages || rc.fiches > local.fiches) : muchRicher;
+        return {remote:remote, rc:rc, unknown:unknown, danger:unknown || richer};
+      });
+    }).then(function(info){
+      var remote = info.remote;
+      if(remote && info.danger){
+        var local = counts();
+        var remoteTxt = info.rc ? driveCountsText(info.rc) : "contenu inconnu";
+        if(!manual){
+          /* Garde-fou dur : l'automatique n'écrase JAMAIS une sauvegarde
+             inconnue ou plus riche, et n'affiche pas de modale surprise. */
           driveBusy = false;
-          setDriveStatus("Sauvegarde Drive conservée (non écrasée). Utilise « Restaurer depuis Drive » si tu veux la récupérer.");
+          driveRestoreFirst = true;
+          setDriveStatus("⚠ Sauvegarde automatique bloquée : Google Drive contient "+remoteTxt+
+            ", cet appareil "+driveCountsText(local)+
+            ". Touche « Restaurer depuis Drive » pour récupérer la sauvegarde, ou « Sauvegarder maintenant » si tu veux vraiment l'écraser.");
           return false;
         }
-        var text = JSON.stringify(makeBackup());
-        return driveUpload(remote ? remote.id : null, text).then(function(r){
-          if(!r.ok) throw new Error("drive-upload-" + r.status);
-          return r.json().catch(function(){ return {}; });
-        }).then(function(saved){
-          var now = new Date();
-          setDriveMeta({fileId: (saved && saved.id) || (remote && remote.id) || meta.fileId || null,
-                        lastRemoteModified: (saved && saved.modifiedTime) || now.toISOString(),
-                        lastSavedAt: now.toISOString()});
-          driveBusy = false;
-          setDriveStatus("Sauvegardé sur Drive le " + now.toLocaleDateString("fr-FR") +
-            " à " + now.toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"}) + " ✓");
-          return true;
+        return confirmModal("⚠ Écraser la sauvegarde Google Drive ?",
+          "Google Drive contient : "+remoteTxt+
+          (remote.modifiedTime ? " (modifiée le "+new Date(remote.modifiedTime).toLocaleString("fr-FR")+")" : "")+
+          ". Cet appareil contient : "+driveCountsText(local)+
+          ". Sauvegarder maintenant REMPLACERA définitivement la sauvegarde Drive par le contenu de cet appareil. "+
+          "Si tu voulais récupérer tes pages, annule et touche « Restaurer depuis Drive ».",
+          "Oui, écraser Drive", true).then(function(go){
+          if(!go){
+            driveBusy = false;
+            setDriveStatus("Sauvegarde Drive conservée (non écrasée). Utilise « Restaurer depuis Drive » si tu veux la récupérer.");
+            return false;
+          }
+          return doDriveUpload(remote, meta);
         });
-      });
+      }
+      return doDriveUpload(remote, meta);
     }).catch(function(err){
       driveBusy = false;
       setDriveStatus("Sauvegarde Drive échouée (hors ligne ?) : elle réessaiera automatiquement. Ton classeur reste enregistré dans le téléphone.");
@@ -1907,8 +2009,25 @@ function driveSaveNow(manual){
     });
   });
 }
+function doDriveUpload(remote, meta){
+  var text = JSON.stringify(makeBackup());
+  return driveUpload(remote ? remote.id : null, text).then(function(r){
+    if(!r.ok) throw new Error("drive-upload-" + r.status);
+    return r.json().catch(function(){ return {}; });
+  }).then(function(saved){
+    var now = new Date();
+    driveRestoreFirst = false;
+    setDriveMeta({fileId: (saved && saved.id) || (remote && remote.id) || meta.fileId || null,
+                  lastRemoteModified: (saved && saved.modifiedTime) || now.toISOString(),
+                  lastSavedAt: now.toISOString()});
+    driveBusy = false;
+    setDriveStatus("Sauvegardé sur Drive le " + now.toLocaleDateString("fr-FR") +
+      " à " + now.toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"}) + " ✓");
+    return true;
+  });
+}
 function scheduleDriveBackup(){
-  if(!GOOGLE_CLIENT_ID || !driveToken) return;
+  if(!GOOGLE_CLIENT_ID || !driveToken || driveRestoreFirst) return;
   clearTimeout(driveAutoTimer);
   driveAutoTimer = setTimeout(function(){ driveSaveNow(false); }, 20000);
 }
@@ -1947,21 +2066,24 @@ function driveRestore(){
             if(!go) return false;
             state = imported;
             collectPhotos(state).forEach(function(ph){ dirtyImageIds[ph.id] = true; });
-            view = {name:"binder", dividerId: state.dividers.length ? state.dividers[0].id : null,
+            view = {name:"binder", dividerId: firstNonEmptyDividerId(state),
                     ficheId:null, pageId:null, backTo:null};
             render();
             return lightenImages(state, true).then(function(){ return persist(); }).then(function(saved){
               setDriveMeta({fileId: remote.id, lastRemoteModified: remote.modifiedTime || null,
                             lastSavedAt: driveMeta().lastSavedAt || null});
               render();
-              setDriveStatus(saved ? "Classeur restauré depuis Google Drive ✓"
+              driveRestoreFirst = false;
+              setDriveStatus(saved ? "Classeur restauré depuis Google Drive ✓ ("+driveCountsText(counts())+")"
                 : "Restauré, mais enregistrement local impossible : exporte une sauvegarde.");
               return saved;
             });
           });
         });
-    }).catch(function(){
-      setDriveStatus("Restauration Drive impossible pour le moment (hors ligne ?). Ton classeur actuel n'a pas été touché.");
+    }).catch(function(err){
+      setDriveStatus("Restauration Drive impossible pour le moment ("+
+        (err && err.message ? err.message : "hors ligne ?")+
+        "). Ton classeur actuel et la sauvegarde Drive n'ont pas été touchés.");
       return false;
     });
   });
@@ -2036,6 +2158,8 @@ document.addEventListener("click", function(ev){
   switch(action){
     case "select-divider":
       view = {name:"binder", dividerId:dividerId}; render(); break;
+    case "go-first-nonempty":
+      view = {name:"binder", dividerId:firstNonEmptyDividerId()}; render(); break;
     case "new-divider": newDivider(); break;
     case "manage-dividers": manageDividers(); break;
     case "open-search":
@@ -2118,7 +2242,8 @@ var readyPromise = loadState().then(function(loaded){
   state = loaded;
   if(!state.fiches) state.fiches = {};
   if(!state.pages) state.pages = {};
-  view.dividerId = state.dividers.length ? state.dividers[0].id : null;
+  repairOrphans(state);
+  view.dividerId = firstNonEmptyDividerId(state);
   render();
   persist();
   return state;
