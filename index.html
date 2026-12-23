@@ -173,9 +173,8 @@ var STORAGE_KEY = "classeur-virtuel-state-v1"; /* ancien format monolithique */
 var STATE_V2_KEY = "classeur-virtuel-state-v2"; /* structure légère, images séparées */
 var DB_NAME = "classeur-virtuel-db";
 var DB_VERSION = 2;
-/* Sauvegarde Google Drive : remplir avec l'identifiant client OAuth Web (public, aucun secret).
-   Tant qu'il est vide, l'interface affiche honnêtement « en attente de configuration ». */
-var GOOGLE_CLIENT_ID = "";
+/* Sauvegarde Google Drive : identifiant client OAuth Web (public, aucun secret). */
+var GOOGLE_CLIENT_ID = "242993413899-fsvhh0d0jv4i5v7d8gb2q6l0qtd2q0v8.apps.googleusercontent.com";
 var DRIVE_SCOPE = "https://www.googleapis.com/auth/drive.file";
 var DRIVE_FILE_NAME = "classeur-virtuel-sauvegarde.json";
 var PALETTE = ["#e5484d","#f76b15","#ffb224","#30a46c","#0090ff","#8e4ec6","#e93d82","#12a594","#6e56cf","#ad5700"];
@@ -1810,9 +1809,15 @@ function driveConnect(){
             setDriveStatus("Google Drive connecté. Sauvegarde automatique activée.");
             resolve(true);
           }else{
-            setDriveStatus("Connexion Google Drive annulée ou refusée.");
+            setDriveStatus("Connexion Google Drive annulée ou refusée" +
+              (resp && resp.error ? " (" + resp.error + ")" : "") + ". Réessaie avec « Connecter Google Drive ».");
             resolve(false);
           }
+        },
+        error_callback: function(err){
+          setDriveStatus("Connexion Google Drive interrompue" +
+            (err && err.type ? " (" + err.type + ")" : "") + ". Réessaie avec « Connecter Google Drive ».");
+          resolve(false);
         }
       });
       driveTokenClient.requestAccessToken({prompt:""});
@@ -1861,8 +1866,8 @@ function driveSaveNow(manual){
     setDriveStatus("Sauvegarde sur Google Drive…");
     var meta = driveMeta();
     return driveFindFile().then(function(remote){
-      var conflict = remote && meta.lastRemoteModified &&
-        remote.modifiedTime && remote.modifiedTime !== meta.lastRemoteModified;
+      var conflict = remote && remote.modifiedTime &&
+        (!meta.lastRemoteModified || remote.modifiedTime !== meta.lastRemoteModified);
       var proceed = Promise.resolve(true);
       if(conflict){
         proceed = confirmModal("Sauvegarde Drive plus récente",
@@ -1966,7 +1971,16 @@ function driveBoxHtml(){
     return '<p>☁️ Sauvegarde automatique Google Drive : en attente de configuration '+
       '(mise en place unique à faire avec Sassou). En attendant, exporte ta sauvegarde ci-dessus.</p>';
   }
-  return '<p data-drive-status>'+esc(driveStatus)+'</p>'+
+  var initialStatus = driveStatus;
+  if(!initialStatus){
+    var meta = driveMeta();
+    initialStatus = meta.lastSavedAt
+      ? "Dernière sauvegarde sur Drive le " + new Date(meta.lastSavedAt).toLocaleDateString("fr-FR") +
+        " à " + new Date(meta.lastSavedAt).toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"}) +
+        ". Touche « Connecter Google Drive » pour réactiver la sauvegarde automatique."
+      : "Connecte ton compte Google pour activer la sauvegarde automatique sur Drive.";
+  }
+  return '<p data-drive-status>'+esc(initialStatus)+'</p>'+
     '<div class="backup-actions">'+
     '<button class="btn" data-action="drive-connect">Connecter Google Drive</button>'+
     '<button class="btn primary" data-action="drive-save">Sauvegarder maintenant</button></div>'+
